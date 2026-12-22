@@ -57,12 +57,12 @@ fun MotionRadarOverlay(
         val h = size.height
         if (w <= 0f || h <= 0f) return@Canvas
 
-        // Optional Anti-Makan lower-center mouth/face zone guide
+        // Optional Anti-Makan lower-center mouth/chin zone guide (synced with analyzer)
         if (antiDiningFilter) {
-            val zx = w * 0.30f
-            val zy = h * 0.46f
-            val zw = w * 0.40f
-            val zh = h * 0.42f
+            val zx = w * HandMotionAnalyzer.MOUTH_MIN_X
+            val zy = h * HandMotionAnalyzer.MOUTH_MIN_Y
+            val zw = w * (HandMotionAnalyzer.MOUTH_MAX_X - HandMotionAnalyzer.MOUTH_MIN_X)
+            val zh = h * (HandMotionAnalyzer.MOUTH_MAX_Y - HandMotionAnalyzer.MOUTH_MIN_Y)
             drawRoundRect(
                 color = safeZoneColor.copy(alpha = 0.08f),
                 topLeft = Offset(zx, zy),
@@ -140,6 +140,22 @@ fun MotionRadarOverlay(
                 color = Color.White,
                 radius = 3.dp.toPx(),
                 center = c
+            )
+        }
+
+        // Subtle coral indicator in top-right when tap 1 of 2 (Like) is waiting for tap 2
+        if (telemetry.likeTapPending) {
+            val likeColor = Color(0xFFE53955)
+            val indicatorCenter = Offset(w - 14.dp.toPx(), 14.dp.toPx())
+            drawCircle(
+                color = likeColor.copy(alpha = 0.28f),
+                radius = 10.dp.toPx(),
+                center = indicatorCenter
+            )
+            drawCircle(
+                color = likeColor,
+                radius = 5.dp.toPx(),
+                center = indicatorCenter
             )
         }
 

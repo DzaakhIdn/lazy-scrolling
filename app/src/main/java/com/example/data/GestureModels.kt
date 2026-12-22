@@ -49,7 +49,7 @@ data class GestureSettings(
     val twoFingerMode: Boolean = true,
     val likeGestureEnabled: Boolean = true,
     val invertDirection: Boolean = false,
-    val sensitivity: Int = 5, // 1..10 (calmer default for 2-finger scrolling)
+    val sensitivity: Int = 6, // 1..10 (balanced default for 2-finger scroll & air double-tap)
     val scrollDistance: ScrollDistance = ScrollDistance.MEDIUM,
     val cooldownMs: Int = 950, // 400..1800
     val antiDiningFilter: Boolean = true,
@@ -77,6 +77,7 @@ data class MotionTelemetry(
     val velocityY: Float = 0f,
     val energy: Float = 0f,
     val cooldownFraction: Float = 0f, // 1f = just triggered, 0f = ready
+    val likeTapPending: Boolean = false, // true after tap 1 of 2 is detected
     val gridWidth: Int = 16,
     val gridHeight: Int = 20,
     val energyGrid: FloatArray = FloatArray(16 * 20),
@@ -93,6 +94,7 @@ data class MotionTelemetry(
             velocityY == other.velocityY &&
             energy == other.energy &&
             cooldownFraction == other.cooldownFraction &&
+            likeTapPending == other.likeTapPending &&
             trailPoints == other.trailPoints &&
             energyGrid.contentEquals(other.energyGrid)
     }
@@ -104,6 +106,7 @@ data class MotionTelemetry(
         result = 31 * result + centroidY.hashCode()
         result = 31 * result + energy.hashCode()
         result = 31 * result + cooldownFraction.hashCode()
+        result = 31 * result + likeTapPending.hashCode()
         result = 31 * result + energyGrid.contentHashCode()
         return result
     }

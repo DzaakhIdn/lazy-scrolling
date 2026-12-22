@@ -58,8 +58,8 @@ class GestureScrollAccessibilityService : AccessibilityService() {
         val tapPath1 = Path().apply { moveTo(x, y) }
         val tapPath2 = Path().apply { moveTo(x, y) }
 
-        val tap1 = GestureDescription.StrokeDescription(tapPath1, 0L, 45L)
-        val tap2 = GestureDescription.StrokeDescription(tapPath2, 145L, 45L)
+        val tap1 = GestureDescription.StrokeDescription(tapPath1, 0L, 40L)
+        val tap2 = GestureDescription.StrokeDescription(tapPath2, 120L, 40L)
 
         val gesture = GestureDescription.Builder()
             .addStroke(tap1)

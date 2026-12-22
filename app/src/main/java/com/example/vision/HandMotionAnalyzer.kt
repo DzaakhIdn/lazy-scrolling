@@ -15,11 +15,12 @@ import kotlin.math.sqrt
 
 /**
  * Fully on-device CameraX luminance-delta motion analyzer supporting:
- * 1) Recommended 2-finger focused scroll mode (rejects broad torso/lighting flicker
- *    while tracking compact, crisp up/down finger strokes with lower sensitivity).
- * 2) Air double-tap (two compact bursts in the same spot within 680 ms) mapped to
- *    system-wide DOUBLE_TAP for liking Reels, TikToks, and YouTube Shorts.
- * 3) Anti-Makan mouth-zone suppression and Anti-Bounce return-hand suppression.
+ * 1) Symmetric 2-finger / hand vertical scroll mode using active-area energy normalization
+ *    and squared-weight centroid focus so both left and right hands respond equally well
+ *    while still rejecting broad torso shifts and whole-frame lighting flicker.
+ * 2) Responsive air double-tap ("2x ketuk udara") mapped to system-wide DOUBLE_TAP for
+ *    liking Reels, TikToks, and YouTube Shorts.
+ * 3) Focused Anti-Makan mouth-zone suppression and Anti-Bounce return-hand suppression.
  */
 class HandMotionAnalyzer(
     private val settingsProvider: () -> GestureSettings,
@@ -31,18 +32,33 @@ class HandMotionAnalyzer(
         const val GRID_W = 16
         const val GRID_H = 20
         private const val CELL_COUNT = GRID_W * GRID_H
-        private const val MAX_TRAIL_AGE_MS = 480L
+
+        // Tightened bottom-center Anti-Makan mouth/chin zone (shared with MotionRadarOverlay)
+        const val MOUTH_MIN_X = 0.38f
+        const val MOUTH_MAX_X = 0.62f
+        const val MOUTH_MIN_Y = 0.58f
+        const val MOUTH_MAX_Y = 0.90f
+        private const val MOUTH_ZONE_WEIGHT = 0.45f
+
+        // Normalize energy by a realistic 2-finger/hand cluster (~24 of 320 cells)
+        // instead of 80 cells so compact finger movements never get diluted out.
+        private const val ACTIVE_AREA_NORM = 24f
+
+        private const val MAX_TRAIL_AGE_MS = 520L
         private const val MIN_TRAIL_SAMPLES = 3
-        private const val DIRECTIONAL_PURITY_THRESHOLD = 0.62f
+        private const val DIRECTIONAL_PURITY_THRESHOLD = 0.54f
+        private const val AXIS_DOMINANCE_RATIO = 1.12f
         private const val MIN_RETURN_GUARD_MS = 1600L
 
         // Double-tap ("2x ketuk udara") Like detector parameters
-        private const val DOUBLE_TAP_MIN_GAP_MS = 140L
-        private const val DOUBLE_TAP_MAX_GAP_MS = 720L
-        private const val DOUBLE_TAP_MAX_DRIFT = 0.25f
-        private const val DOUBLE_TAP_COOLDOWN_MS = 1600L
-        private const val BURST_MAX_DURATION_MS = 320L
-        private const val BURST_MAX_SWEEP = 0.16f
+        private const val DOUBLE_TAP_MIN_GAP_MS = 30L
+        private const val DOUBLE_TAP_MAX_GAP_MS = 950L
+        private const val DOUBLE_TAP_MAX_DRIFT = 0.34f
+        private const val DOUBLE_TAP_COOLDOWN_MS = 1400L
+        private const val AFTER_SCROLL_LIKE_GUARD_MS = 650L
+        private const val BURST_MIN_DURATION_MS = 20L
+        private const val BURST_MAX_DURATION_MS = 450L
+        private const val BURST_MAX_SWEEP = 0.24f
     }
 
     private data class TrailSample(
@@ -75,6 +91,7 @@ class HandMotionAnalyzer(
     private var burstLastX = 0.5f
     private var burstLastY = 0.5f
     private var burstPeakEnergy = 0f
+    private var burstPeakCell = 0f
     private var firstPulseEndMs = 0L
     private var firstPulseX = 0.5f
     private var firstPulseY = 0.5f
@@ -155,21 +172,22 @@ class HandMotionAnalyzer(
                 return
             }
 
-            // Two-finger precision mode intentionally raises noise floor slightly & tightens
-            // cluster compactness so small ambient motion or full-body shifts don't misfire.
-            val sensNorm = (settings.sensitivity - 1) / 9f
-            val twoFingerBoost = if (settings.twoFingerMode) 0.022f else 0f
-            val pixelDiffThreshold = (0.145f - sensNorm * 0.075f) + twoFingerBoost
-            val frameEnergyTrigger = (0.030f - sensNorm * 0.015f) + (if (settings.twoFingerMode) 0.008f else 0f)
-            val minDisplacement = (0.34f - sensNorm * 0.14f) + (if (settings.twoFingerMode) 0.03f else 0f)
+            val sensNorm = ((settings.sensitivity - 1) / 9f).coerceIn(0f, 1f)
+            // Keep pixelDiffThreshold balanced across both modes; twoFingerMode filters by
+            // cluster compactness (rejecting whole-body shifts & lighting flashes) instead of
+            // penalizing small finger sensitivity.
+            val pixelDiffThreshold = 0.115f - sensNorm * 0.055f
+            val frameEnergyTrigger = 0.036f - sensNorm * 0.018f
+            val tapPeakTrigger = 0.088f - sensNorm * 0.034f
+            val minDisplacement = 0.25f - sensNorm * 0.10f
 
-            var weightedX = 0f
-            var weightedY = 0f
             var totalWeight = 0f
+            var focusWeightedX = 0f
+            var focusWeightedY = 0f
+            var focusWeightSum = 0f
+            var focusSumSqX = 0f
+            var peakCellExcess = 0f
             var activeCells = 0
-            var minGx = GRID_W
-            var maxGx = 0
-            var sumSqX = 0f
 
             for (gy in 0 until GRID_H) {
                 val cy = (gy + 0.5f) / GRID_H
@@ -180,36 +198,39 @@ class HandMotionAnalyzer(
 
                     val zoneWeight = if (
                         settings.antiDiningFilter &&
-                        cx in 0.30f..0.70f &&
-                        cy in 0.46f..0.88f
+                        cx in MOUTH_MIN_X..MOUTH_MAX_X &&
+                        cy in MOUTH_MIN_Y..MOUTH_MAX_Y
                     ) {
-                        0.36f
+                        MOUTH_ZONE_WEIGHT
                     } else {
                         1.0f
                     }
 
                     val adjusted = ((diff - pixelDiffThreshold) * zoneWeight).coerceAtLeast(0f)
-                    val normalizedEnergy = (adjusted * 4.5f).coerceIn(0f, 1f)
-                    energyGrid[i] = normalizedEnergy
+                    energyGrid[i] = (adjusted * 5.2f).coerceIn(0f, 1f)
 
                     if (adjusted > 0f) {
-                        weightedX += cx * adjusted
-                        weightedY += cy * adjusted
                         totalWeight += adjusted
                         activeCells += 1
-                        if (gx < minGx) minGx = gx
-                        if (gx > maxGx) maxGx = gx
-                        sumSqX += cx * cx * adjusted
+                        if (adjusted > peakCellExcess) peakCellExcess = adjusted
+                        // Squared weighting focuses centroid/spread tightly on the dominant hand
+                        // cluster so faint opposite-side noise cannot pull tracking off center.
+                        val focusW = adjusted * adjusted
+                        focusWeightedX += cx * focusW
+                        focusWeightedY += cy * focusW
+                        focusWeightSum += focusW
+                        focusSumSqX += cx * cx * focusW
                     }
                 }
             }
 
-            // Smooth frame update to avoid sensor grain flicker
+            // Slightly gentler blend (0.35 / 0.65) preserves moving finger contrast cleanly
+            // across dim indoor lighting and slower front-camera frame rates.
             for (i in 0 until CELL_COUNT) {
-                prev[i] = prev[i] * 0.25f + currLumaGrid[i] * 0.75f
+                prev[i] = prev[i] * 0.35f + currLumaGrid[i] * 0.65f
             }
 
-            val meanEnergy = (totalWeight / (CELL_COUNT * 0.25f)).coerceIn(0f, 1f)
+            val clusterEnergy = (totalWeight / ACTIVE_AREA_NORM).coerceIn(0f, 1f)
             val dtSec = ((nowMs - lastFrameMs).coerceAtLeast(16L)) / 1000f
             lastFrameMs = nowMs
 
@@ -217,24 +238,35 @@ class HandMotionAnalyzer(
                 trail.removeFirst()
             }
 
-            // Reject massive whole-frame lighting flashes or huge torso shifts in 2-finger mode
-            val spreadX = if (totalWeight > 0f) {
-                val meanX = weightedX / totalWeight
-                sqrt((sumSqX / totalWeight - meanX * meanX).coerceAtLeast(0f))
+            val spreadX = if (focusWeightSum > 0f) {
+                val meanX = focusWeightedX / focusWeightSum
+                sqrt((focusSumSqX / focusWeightSum - meanX * meanX).coerceAtLeast(0f))
             } else {
                 0f
             }
+
             val clusterCompact = if (settings.twoFingerMode) {
-                activeCells in 3..95 && spreadX <= 0.34f
+                activeCells in 2..110 && spreadX <= 0.42f
             } else {
-                activeCells >= 4
+                activeCells in 2..165
             }
 
-            val hasStrongMotion = totalWeight > 0f && meanEnergy >= frameEnergyTrigger && clusterCompact
+            val hasStrongMotion = focusWeightSum > 0f &&
+                clusterCompact &&
+                clusterEnergy >= frameEnergyTrigger
+
+            val hasTapMotion = focusWeightSum > 0f &&
+                activeCells in 2..95 &&
+                spreadX <= 0.38f &&
+                (peakCellExcess >= tapPeakTrigger || clusterEnergy >= frameEnergyTrigger * 0.72f)
+
             var centroidX = lastCentroidX
             var centroidY = lastCentroidY
             var vx = 0f
             var vy = 0f
+
+            val motionX = if (focusWeightSum > 0f) (focusWeightedX / focusWeightSum).coerceIn(0f, 1f) else lastCentroidX
+            val motionY = if (focusWeightSum > 0f) (focusWeightedY / focusWeightSum).coerceIn(0f, 1f) else lastCentroidY
 
             val elapsedSinceTrigger = nowMs - lastTriggerMs
             val cooldownMs = settings.cooldownMs.toLong()
@@ -245,36 +277,41 @@ class HandMotionAnalyzer(
             }
 
             if (hasStrongMotion) {
-                centroidX = (weightedX / totalWeight).coerceIn(0f, 1f)
-                centroidY = (weightedY / totalWeight).coerceIn(0f, 1f)
+                centroidX = motionX
+                centroidY = motionY
                 vx = (centroidX - lastCentroidX) / dtSec
                 vy = (centroidY - lastCentroidY) / dtSec
                 lastCentroidX = centroidX
                 lastCentroidY = centroidY
 
                 if (cooldownFraction == 0f) {
-                    trail.addLast(TrailSample(centroidX, centroidY, meanEnergy, nowMs))
+                    trail.addLast(TrailSample(centroidX, centroidY, clusterEnergy, nowMs))
                 } else {
                     trail.clear()
                 }
             }
 
-            // 1. Evaluate Like (Double-Tap in Air) gesture before clearing trail
+            // 1. Evaluate Like (Air Double-Tap) gesture using tap-tuned cluster signal
             var emitted = false
             if (settings.likeGestureEnabled && cooldownFraction == 0f) {
                 val likeCooldownOk = lastLikeTriggerMs == 0L ||
                     (nowMs - lastLikeTriggerMs) >= DOUBLE_TAP_COOLDOWN_MS
                 val afterScrollGuardOk = lastTriggerMs == 0L ||
-                    elapsedSinceTrigger >= 1100L
-                val outsideMouthZone = !(
-                    settings.antiDiningFilter &&
-                        centroidX in 0.32f..0.68f &&
-                        centroidY in 0.48f..0.88f
-                    )
+                    elapsedSinceTrigger >= AFTER_SCROLL_LIKE_GUARD_MS
 
-                if (updateDoubleTapDetector(hasStrongMotion, centroidX, centroidY, meanEnergy, nowMs) &&
-                    likeCooldownOk && afterScrollGuardOk && outsideMouthZone
-                ) {
+                val doubleTapDetected = updateDoubleTapDetector(
+                    active = hasTapMotion,
+                    cx = motionX,
+                    cy = motionY,
+                    clusterEnergy = clusterEnergy,
+                    peakCell = peakCellExcess,
+                    energyFloor = frameEnergyTrigger * 0.65f,
+                    peakFloor = tapPeakTrigger * 0.90f,
+                    antiDiningFilter = settings.antiDiningFilter,
+                    nowMs = nowMs
+                )
+
+                if (doubleTapDetected && likeCooldownOk && afterScrollGuardOk) {
                     lastLikeTriggerMs = nowMs
                     lastTriggerMs = nowMs
                     lastTriggeredDirection = GestureDirection.DOUBLE_TAP
@@ -288,7 +325,7 @@ class HandMotionAnalyzer(
                             direction = GestureDirection.DOUBLE_TAP,
                             action = ScrollAction.DOUBLE_TAP,
                             timestampMs = System.currentTimeMillis(),
-                            confidence = 0.88f
+                            confidence = 0.90f
                         )
                     )
                 }
@@ -328,6 +365,8 @@ class HandMotionAnalyzer(
                 }
             }
 
+            val likeTapPending = firstPulseEndMs > 0L && (nowMs - firstPulseEndMs) <= DOUBLE_TAP_MAX_GAP_MS
+
             onTelemetry(
                 MotionTelemetry(
                     isTracking = true,
@@ -336,8 +375,9 @@ class HandMotionAnalyzer(
                     centroidY = centroidY,
                     velocityX = vx,
                     velocityY = vy,
-                    energy = meanEnergy,
+                    energy = clusterEnergy,
                     cooldownFraction = cooldownFraction,
+                    likeTapPending = likeTapPending,
                     gridWidth = GRID_W,
                     gridHeight = GRID_H,
                     energyGrid = energyGrid.copyOf(),
@@ -351,13 +391,17 @@ class HandMotionAnalyzer(
 
     /**
      * Detects two crisp, compact hand/finger pulses near the same spot separated by
-     * a short pause — mirroring a real double-tap gesture in mid-air to Like a post.
+     * a short pause (or sharp energy valley) — mirroring a real double-tap in mid-air.
      */
     private fun updateDoubleTapDetector(
         active: Boolean,
         cx: Float,
         cy: Float,
-        energy: Float,
+        clusterEnergy: Float,
+        peakCell: Float,
+        energyFloor: Float,
+        peakFloor: Float,
+        antiDiningFilter: Boolean,
         nowMs: Long
     ): Boolean {
         if (firstPulseEndMs > 0L && nowMs - firstPulseEndMs > DOUBLE_TAP_MAX_GAP_MS) {
@@ -370,38 +414,59 @@ class HandMotionAnalyzer(
                 burstStartMs = nowMs
                 burstStartX = cx
                 burstStartY = cy
-                burstPeakEnergy = energy
-            } else {
-                burstPeakEnergy = maxOf(burstPeakEnergy, energy)
+                burstPeakEnergy = clusterEnergy
+                burstPeakCell = peakCell
+                burstLastX = cx
+                burstLastY = cy
+                return false
             }
-            burstLastX = cx
-            burstLastY = cy
-            return false
+
+            // Detect a crisp mid-air valley between two fast back-to-back taps so they don't
+            // accidentally merge into a single long burst when motion blur lingers slightly.
+            val droppedIntoValley = (nowMs - burstStartMs) >= 60L &&
+                burstPeakCell >= peakFloor &&
+                peakCell <= burstPeakCell * 0.42f &&
+                clusterEnergy <= burstPeakEnergy * 0.45f
+
+            if (!droppedIntoValley) {
+                burstPeakEnergy = maxOf(burstPeakEnergy, clusterEnergy)
+                burstPeakCell = maxOf(burstPeakCell, peakCell)
+                burstLastX = cx
+                burstLastY = cy
+                return false
+            }
+            // Fall through to finalize the first burst on the valley frame
         }
 
-        // Motion just settled — check if the completed burst qualifies as a compact tap pulse
         if (inBurst) {
             inBurst = false
             val durationMs = nowMs - burstStartMs
             val sweep = hypot(burstLastX - burstStartX, burstLastY - burstStartY)
-            val isCompactPulse = durationMs in 40L..BURST_MAX_DURATION_MS &&
-                sweep <= BURST_MAX_SWEEP &&
-                burstPeakEnergy >= 0.045f
+            val pulseMidX = (burstStartX + burstLastX) * 0.5f
+            val pulseMidY = (burstStartY + burstLastY) * 0.5f
+            val outsideMouthZone = !(
+                antiDiningFilter &&
+                    pulseMidX in MOUTH_MIN_X..MOUTH_MAX_X &&
+                    pulseMidY in MOUTH_MIN_Y..MOUTH_MAX_Y
+                )
+            val strongEnough = burstPeakEnergy >= energyFloor || burstPeakCell >= peakFloor
+            val isCompactPulse = outsideMouthZone &&
+                strongEnough &&
+                durationMs in BURST_MIN_DURATION_MS..BURST_MAX_DURATION_MS &&
+                sweep <= BURST_MAX_SWEEP
 
             if (isCompactPulse) {
                 if (firstPulseEndMs == 0L) {
                     firstPulseEndMs = nowMs
-                    firstPulseX = (burstStartX + burstLastX) * 0.5f
-                    firstPulseY = (burstStartY + burstLastY) * 0.5f
+                    firstPulseX = pulseMidX
+                    firstPulseY = pulseMidY
                 } else {
                     val gapMs = burstStartMs - firstPulseEndMs
-                    val pulseMidX = (burstStartX + burstLastX) * 0.5f
-                    val pulseMidY = (burstStartY + burstLastY) * 0.5f
                     val drift = hypot(pulseMidX - firstPulseX, pulseMidY - firstPulseY)
                     if (gapMs in DOUBLE_TAP_MIN_GAP_MS..DOUBLE_TAP_MAX_GAP_MS && drift <= DOUBLE_TAP_MAX_DRIFT) {
                         return true
-                    } else {
-                        // Treat this tap as the new first pulse
+                    } else if (gapMs > 0L) {
+                        // Treat this crisp pulse as the new tap 1 of 2
                         firstPulseEndMs = nowMs
                         firstPulseX = pulseMidX
                         firstPulseY = pulseMidY
@@ -416,6 +481,7 @@ class HandMotionAnalyzer(
         inBurst = false
         firstPulseEndMs = 0L
         burstPeakEnergy = 0f
+        burstPeakCell = 0f
     }
 
     fun reset() {
@@ -441,7 +507,7 @@ class HandMotionAnalyzer(
         val durationSec = ((end.timeMs - start.timeMs).coerceAtLeast(32L)) / 1000f
         val speed = netDist / durationSec
 
-        val minSpeed = (0.90f - sensNorm * 0.34f) + (if (settings.twoFingerMode) 0.10f else 0f)
+        val minSpeed = 0.62f - sensNorm * 0.24f
         if (netDist < minDisplacement || speed < minSpeed) return null
 
         var pathLength = 0f
@@ -455,8 +521,8 @@ class HandMotionAnalyzer(
         val purity = if (pathLength > 0.001f) (netDist / pathLength).coerceIn(0f, 1f) else 0f
         if (purity < DIRECTIONAL_PURITY_THRESHOLD) return null
 
-        val isHorizontalDominant = abs(dx) > abs(dy) * 1.2f
-        val isVerticalDominant = abs(dy) > abs(dx) * 1.2f
+        val isHorizontalDominant = abs(dx) > abs(dy) * AXIS_DOMINANCE_RATIO
+        val isVerticalDominant = abs(dy) > abs(dx) * AXIS_DOMINANCE_RATIO
 
         val candidate = when (settings.axisMode) {
             GestureAxisMode.HORIZONTAL -> when {
