@@ -267,6 +267,7 @@ private fun GeserAjaApp(viewModel: GestureViewModel = viewModel()) {
                             onScrollDistanceChange = viewModel::setScrollDistance,
                             onCooldownChange = viewModel::setCooldownMs,
                             onAntiDiningChange = viewModel::setAntiDiningFilter,
+                            onAntiBounceChange = viewModel::setAntiBounceGuard,
                             onHapticChange = viewModel::setHapticFeedback,
                             onSoundChange = viewModel::setSoundFeedback,
                             onResetCount = viewModel::resetTotalScrollCount

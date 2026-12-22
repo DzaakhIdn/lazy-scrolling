@@ -113,6 +113,10 @@ class GestureViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch { repository.updateAntiDiningFilter(enabled) }
     }
 
+    fun setAntiBounceGuard(enabled: Boolean) {
+        viewModelScope.launch { repository.updateAntiBounceGuard(enabled) }
+    }
+
     fun setHapticFeedback(enabled: Boolean) {
         viewModelScope.launch { repository.updateHapticFeedback(enabled) }
     }

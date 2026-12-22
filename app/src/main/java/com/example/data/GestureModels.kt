@@ -38,6 +38,7 @@ data class GestureSettings(
     val scrollDistance: ScrollDistance = ScrollDistance.MEDIUM,
     val cooldownMs: Int = 900, // 400..1800
     val antiDiningFilter: Boolean = true,
+    val antiBounceGuard: Boolean = true,
     val hapticFeedback: Boolean = true,
     val soundFeedback: Boolean = false,
     val activePreset: GesturePreset = GesturePreset.DINING,

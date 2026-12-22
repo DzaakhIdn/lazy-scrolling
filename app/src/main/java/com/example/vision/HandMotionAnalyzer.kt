@@ -29,9 +29,10 @@ class HandMotionAnalyzer(
         const val GRID_W = 16
         const val GRID_H = 20
         private const val CELL_COUNT = GRID_W * GRID_H
-        private const val MAX_TRAIL_AGE_MS = 520L
+        private const val MAX_TRAIL_AGE_MS = 480L
         private const val MIN_TRAIL_SAMPLES = 3
-        private const val DIRECTIONAL_PURITY_THRESHOLD = 0.56f
+        private const val DIRECTIONAL_PURITY_THRESHOLD = 0.58f
+        private const val MIN_RETURN_GUARD_MS = 1600L
     }
 
     private data class TrailSample(
@@ -49,6 +50,7 @@ class HandMotionAnalyzer(
 
     private val trail = ArrayDeque<TrailSample>()
     private var lastTriggerMs: Long = 0L
+    private var lastTriggeredDirection: GestureDirection? = null
     private var lastCentroidX: Float = 0.5f
     private var lastCentroidY: Float = 0.5f
     private var lastFrameMs: Long = 0L
@@ -194,16 +196,6 @@ class HandMotionAnalyzer(
             var vx = 0f
             var vy = 0f
 
-            if (hasStrongMotion) {
-                centroidX = (weightedX / totalWeight).coerceIn(0f, 1f)
-                centroidY = (weightedY / totalWeight).coerceIn(0f, 1f)
-                vx = (centroidX - lastCentroidX) / dtSec
-                vy = (centroidY - lastCentroidY) / dtSec
-                lastCentroidX = centroidX
-                lastCentroidY = centroidY
-                trail.addLast(TrailSample(centroidX, centroidY, meanEnergy, nowMs))
-            }
-
             val elapsedSinceTrigger = nowMs - lastTriggerMs
             val cooldownMs = settings.cooldownMs.toLong()
             val cooldownFraction = if (lastTriggerMs == 0L || elapsedSinceTrigger >= cooldownMs) {
@@ -212,13 +204,39 @@ class HandMotionAnalyzer(
                 (1f - elapsedSinceTrigger.toFloat() / cooldownMs.toFloat()).coerceIn(0f, 1f)
             }
 
+            if (hasStrongMotion) {
+                centroidX = (weightedX / totalWeight).coerceIn(0f, 1f)
+                centroidY = (weightedY / totalWeight).coerceIn(0f, 1f)
+                vx = (centroidX - lastCentroidX) / dtSec
+                vy = (centroidY - lastCentroidY) / dtSec
+                lastCentroidX = centroidX
+                lastCentroidY = centroidY
+                // Never record trail samples during cooldown so lowering your hand right after
+                // a swipe cannot queue up an instant reverse scroll when cooldown expires.
+                if (cooldownFraction == 0f) {
+                    trail.addLast(TrailSample(centroidX, centroidY, meanEnergy, nowMs))
+                } else {
+                    trail.clear()
+                }
+            }
+
             // Evaluate swipe trajectory if out of cooldown
             if (cooldownFraction == 0f && trail.size >= MIN_TRAIL_SAMPLES) {
-                val detected = evaluateTrail(settings, minDisplacement)
+                val returnGuardMs = maxOf((cooldownMs * 1.9f).toLong(), MIN_RETURN_GUARD_MS)
+                val inReturnGuard = settings.antiBounceGuard &&
+                    lastTriggerMs > 0L &&
+                    elapsedSinceTrigger < returnGuardMs
+                val detected = evaluateTrail(
+                    settings = settings,
+                    minDisplacement = minDisplacement,
+                    sensNorm = sensNorm,
+                    inReturnGuard = inReturnGuard
+                )
                 if (detected != null) {
                     val (direction, confidence) = detected
                     val action = mapDirectionToScrollAction(direction, settings.invertDirection)
                     lastTriggerMs = nowMs
+                    lastTriggeredDirection = direction
                     trail.clear()
                     eventCounter += 1
                     onGestureDetected(
@@ -258,19 +276,26 @@ class HandMotionAnalyzer(
         prevLumaGrid = null
         trail.clear()
         lastTriggerMs = 0L
+        lastTriggeredDirection = null
     }
 
     private fun evaluateTrail(
         settings: GestureSettings,
-        minDisplacement: Float
+        minDisplacement: Float,
+        sensNorm: Float,
+        inReturnGuard: Boolean
     ): Pair<GestureDirection, Float>? {
         val start = trail.first()
         val end = trail.last()
         val dx = end.x - start.x
         val dy = end.y - start.y
         val netDist = hypot(dx, dy)
+        val durationSec = ((end.timeMs - start.timeMs).coerceAtLeast(32L)) / 1000f
+        val speed = netDist / durationSec
 
-        if (netDist < minDisplacement) return null
+        // Require a brisk, intentional flick rather than a slow hand drop back to rest
+        val minSpeed = 0.85f - sensNorm * 0.35f // 0.85 -> 0.50 screen-heights/sec
+        if (netDist < minDisplacement || speed < minSpeed) return null
 
         var pathLength = 0f
         var prevSample: TrailSample? = null
@@ -304,9 +329,25 @@ class HandMotionAnalyzer(
             }
         } ?: return null
 
+        // Suppress accidental reverse gesture while returning hand back to rest position
+        // unless the user makes a noticeably faster, longer deliberate opposite swipe.
+        val lastDir = lastTriggeredDirection
+        if (inReturnGuard && lastDir != null && candidate == oppositeOf(lastDir)) {
+            if (speed < minSpeed * 1.65f || netDist < minDisplacement * 1.28f) {
+                return null
+            }
+        }
+
         val confidence = ((netDist / (minDisplacement * 1.6f)) * 0.55f + purity * 0.45f)
             .coerceIn(0.6f, 0.99f)
         return candidate to confidence
+    }
+
+    private fun oppositeOf(direction: GestureDirection): GestureDirection = when (direction) {
+        GestureDirection.UP -> GestureDirection.DOWN
+        GestureDirection.DOWN -> GestureDirection.UP
+        GestureDirection.LEFT -> GestureDirection.RIGHT
+        GestureDirection.RIGHT -> GestureDirection.LEFT
     }
 
     private fun mapDirectionToScrollAction(

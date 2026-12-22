@@ -56,6 +56,7 @@ fun SettingsScreen(
     onScrollDistanceChange: (ScrollDistance) -> Unit,
     onCooldownChange: (Int) -> Unit,
     onAntiDiningChange: (Boolean) -> Unit,
+    onAntiBounceChange: (Boolean) -> Unit,
     onHapticChange: (Boolean) -> Unit,
     onSoundChange: (Boolean) -> Unit,
     onResetCount: () -> Unit,
@@ -240,6 +241,15 @@ fun SettingsScreen(
                         checked = settings.antiDiningFilter,
                         onCheckedChange = onAntiDiningChange,
                         testTag = "toggle_anti_dining"
+                    )
+                    SettingsDivider()
+                    ToggleListItem(
+                        icon = Icons.Rounded.SwapVert,
+                        title = "Cegah balik arah",
+                        subtitle = "Abaikan gerakan pelan saat tangan turun kembali ke posisi semula",
+                        checked = settings.antiBounceGuard,
+                        onCheckedChange = onAntiBounceChange,
+                        testTag = "toggle_anti_bounce"
                     )
                     SettingsDivider()
                     ToggleListItem(

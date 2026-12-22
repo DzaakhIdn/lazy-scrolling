@@ -22,6 +22,7 @@ class GestureSettingsRepository(private val context: Context) {
         val SCROLL_DISTANCE = stringPreferencesKey("scroll_distance")
         val COOLDOWN_MS = intPreferencesKey("cooldown_ms")
         val ANTI_DINING_FILTER = booleanPreferencesKey("anti_dining_filter")
+        val ANTI_BOUNCE_GUARD = booleanPreferencesKey("anti_bounce_guard")
         val HAPTIC_FEEDBACK = booleanPreferencesKey("haptic_feedback")
         val SOUND_FEEDBACK = booleanPreferencesKey("sound_feedback")
         val ACTIVE_PRESET = stringPreferencesKey("active_preset")
@@ -40,6 +41,7 @@ class GestureSettingsRepository(private val context: Context) {
             } ?: ScrollDistance.MEDIUM,
             cooldownMs = (prefs[Keys.COOLDOWN_MS] ?: 900).coerceIn(400, 1800),
             antiDiningFilter = prefs[Keys.ANTI_DINING_FILTER] ?: true,
+            antiBounceGuard = prefs[Keys.ANTI_BOUNCE_GUARD] ?: true,
             hapticFeedback = prefs[Keys.HAPTIC_FEEDBACK] ?: true,
             soundFeedback = prefs[Keys.SOUND_FEEDBACK] ?: false,
             activePreset = prefs[Keys.ACTIVE_PRESET]?.let { name ->
@@ -88,6 +90,12 @@ class GestureSettingsRepository(private val context: Context) {
         context.gestureDataStore.edit {
             it[Keys.ANTI_DINING_FILTER] = enabled
             it[Keys.ACTIVE_PRESET] = GesturePreset.CUSTOM.name
+        }
+    }
+
+    suspend fun updateAntiBounceGuard(enabled: Boolean) {
+        context.gestureDataStore.edit {
+            it[Keys.ANTI_BOUNCE_GUARD] = enabled
         }
     }
 
