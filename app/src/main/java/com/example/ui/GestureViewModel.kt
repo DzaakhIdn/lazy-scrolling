@@ -93,6 +93,14 @@ class GestureViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch { repository.updateAxisMode(mode) }
     }
 
+    fun setTwoFingerMode(enabled: Boolean) {
+        viewModelScope.launch { repository.updateTwoFingerMode(enabled) }
+    }
+
+    fun setLikeGestureEnabled(enabled: Boolean) {
+        viewModelScope.launch { repository.updateLikeGestureEnabled(enabled) }
+    }
+
     fun setInvertDirection(invert: Boolean) {
         viewModelScope.launch { repository.updateInvertDirection(invert) }
     }

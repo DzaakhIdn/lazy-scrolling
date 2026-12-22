@@ -30,6 +30,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
+import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Videocam
 import androidx.compose.material.icons.rounded.VideocamOff
@@ -37,6 +38,7 @@ import androidx.compose.material.icons.rounded.ViewAgenda
 import androidx.compose.material.icons.rounded.ViewCarousel
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
@@ -51,6 +53,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -96,27 +99,47 @@ fun LabScreen(
     var localTelemetry by remember { mutableStateOf(MotionTelemetry()) }
     var bannerEvent by remember { mutableStateOf<GestureEvent?>(null) }
     var bannerVisible by remember { mutableStateOf(false) }
+    var showHeartPop by remember { mutableStateOf(false) }
+    var likedIds by remember { mutableStateOf(setOf<Int>()) }
 
     val activeTelemetry = if (isServiceRunning) serviceTelemetry else localTelemetry
 
-    suspend fun performFeedScroll(action: ScrollAction) {
-        if (isVideoCardMode) {
-            val target = when (action) {
-                ScrollAction.SCROLL_DOWN -> (pagerState.currentPage + 1).coerceAtMost(items.lastIndex)
-                ScrollAction.SCROLL_UP -> (pagerState.currentPage - 1).coerceAtLeast(0)
-            }
-            pagerState.animateScrollToPage(target)
+    fun currentVisibleItemId(): Int {
+        return if (isVideoCardMode) {
+            items.getOrNull(pagerState.currentPage)?.id ?: items.first().id
         } else {
-            val px = 720f * settings.scrollDistance.screenFraction * 1.4f
-            val delta = if (action == ScrollAction.SCROLL_DOWN) px else -px
-            listState.animateScrollBy(delta)
+            val idx = listState.firstVisibleItemIndex.coerceIn(0, items.lastIndex)
+            items[idx].id
+        }
+    }
+
+    suspend fun performFeedAction(action: ScrollAction) {
+        when (action) {
+            ScrollAction.DOUBLE_TAP -> {
+                val targetId = currentVisibleItemId()
+                likedIds = likedIds + targetId
+                showHeartPop = true
+            }
+            ScrollAction.SCROLL_DOWN, ScrollAction.SCROLL_UP -> {
+                if (isVideoCardMode) {
+                    val target = when (action) {
+                        ScrollAction.SCROLL_DOWN -> (pagerState.currentPage + 1).coerceAtMost(items.lastIndex)
+                        else -> (pagerState.currentPage - 1).coerceAtLeast(0)
+                    }
+                    pagerState.animateScrollToPage(target)
+                } else {
+                    val px = 720f * settings.scrollDistance.screenFraction * 1.4f
+                    val delta = if (action == ScrollAction.SCROLL_DOWN) px else -px
+                    listState.animateScrollBy(delta)
+                }
+            }
         }
     }
 
     fun triggerBanner(event: GestureEvent) {
         bannerEvent = event
         bannerVisible = true
-        coroutineScope.launch { performFeedScroll(event.action) }
+        coroutineScope.launch { performFeedAction(event.action) }
     }
 
     LaunchedEffect(isServiceRunning) {
@@ -129,6 +152,13 @@ fun LabScreen(
         if (bannerVisible) {
             delay(1600)
             bannerVisible = false
+        }
+    }
+
+    LaunchedEffect(showHeartPop) {
+        if (showHeartPop) {
+            delay(850)
+            showHeartPop = false
         }
     }
 
@@ -286,12 +316,15 @@ fun LabScreen(
                                 Text(stringResource(R.string.lab_turn_on_camera))
                             }
                         } else {
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
                                 FilledTonalButton(
                                     onClick = {
-                                        coroutineScope.launch { performFeedScroll(ScrollAction.SCROLL_UP) }
+                                        coroutineScope.launch { performFeedAction(ScrollAction.SCROLL_UP) }
                                     },
-                                    contentPadding = PaddingValues(horizontal = 12.dp),
+                                    contentPadding = PaddingValues(horizontal = 10.dp),
                                     modifier = Modifier
                                         .height(48.dp)
                                         .testTag("lab_test_up_button"),
@@ -302,14 +335,14 @@ fun LabScreen(
                                         contentDescription = stringResource(R.string.lab_test_scroll_up),
                                         modifier = Modifier.size(16.dp)
                                     )
-                                    Spacer(Modifier.width(4.dp))
-                                    Text(stringResource(R.string.lab_btn_up))
+                                    Spacer(Modifier.width(3.dp))
+                                    Text(stringResource(R.string.lab_btn_up), maxLines = 1)
                                 }
                                 FilledTonalButton(
                                     onClick = {
-                                        coroutineScope.launch { performFeedScroll(ScrollAction.SCROLL_DOWN) }
+                                        coroutineScope.launch { performFeedAction(ScrollAction.SCROLL_DOWN) }
                                     },
-                                    contentPadding = PaddingValues(horizontal = 12.dp),
+                                    contentPadding = PaddingValues(horizontal = 10.dp),
                                     modifier = Modifier
                                         .height(48.dp)
                                         .testTag("lab_test_down_button"),
@@ -320,8 +353,21 @@ fun LabScreen(
                                         contentDescription = stringResource(R.string.lab_test_scroll_down),
                                         modifier = Modifier.size(16.dp)
                                     )
-                                    Spacer(Modifier.width(4.dp))
-                                    Text(stringResource(R.string.lab_btn_down))
+                                    Spacer(Modifier.width(3.dp))
+                                    Text(stringResource(R.string.lab_btn_down), maxLines = 1)
+                                }
+                                FilledTonalIconButton(
+                                    onClick = {
+                                        coroutineScope.launch { performFeedAction(ScrollAction.DOUBLE_TAP) }
+                                    },
+                                    modifier = Modifier.testTag("lab_test_like_button")
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Favorite,
+                                        contentDescription = stringResource(R.string.lab_btn_like),
+                                        tint = Color(0xFFE53955),
+                                        modifier = Modifier.size(20.dp)
+                                    )
                                 }
                             }
                         }
@@ -374,7 +420,13 @@ fun LabScreen(
                             .fillMaxSize()
                             .clip(RoundedCornerShape(24.dp))
                     ) { page ->
-                        FullCardFeedSlide(item = items[page], index = page + 1, total = items.size)
+                        val item = items[page]
+                        FullCardFeedSlide(
+                            item = item,
+                            index = page + 1,
+                            total = items.size,
+                            liked = item.id in likedIds
+                        )
                     }
                 } else {
                     LazyColumn(
@@ -384,9 +436,26 @@ fun LabScreen(
                         modifier = Modifier.fillMaxSize()
                     ) {
                         items(items, key = { it.id }) { item ->
-                            ArticleFeedCard(item = item)
+                            ArticleFeedCard(item = item, liked = item.id in likedIds)
                         }
                     }
+                }
+
+                // Popping heart animation on Like (double tap)
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = showHeartPop,
+                    enter = fadeIn(),
+                    exit = fadeOut(),
+                    modifier = Modifier.align(Alignment.Center)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Favorite,
+                        contentDescription = stringResource(R.string.lab_liked_badge),
+                        tint = Color(0xFFE53955),
+                        modifier = Modifier
+                            .size(96.dp)
+                            .scale(1.08f)
+                    )
                 }
 
                 this@Column.AnimatedVisibility(
@@ -418,21 +487,50 @@ fun LabScreen(
 }
 
 @Composable
-private fun ArticleFeedCard(item: DiningFeedItem) {
+private fun ArticleFeedCard(item: DiningFeedItem, liked: Boolean) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(22.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLow
     ) {
         Column {
-            Image(
-                painter = painterResource(id = item.imageRes),
-                contentDescription = stringResource(item.titleRes),
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(164.dp)
-            )
+            Box {
+                Image(
+                    painter = painterResource(id = item.imageRes),
+                    contentDescription = stringResource(item.titleRes),
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(164.dp)
+                )
+                if (liked) {
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = Color(0xFFE53955),
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(10.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Favorite,
+                                contentDescription = null,
+                                tint = Color.White,
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Text(
+                                text = stringResource(R.string.lab_liked_badge),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color.White
+                            )
+                        }
+                    }
+                }
+            }
             Column(
                 modifier = Modifier.padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -480,7 +578,7 @@ private fun ArticleFeedCard(item: DiningFeedItem) {
 }
 
 @Composable
-private fun FullCardFeedSlide(item: DiningFeedItem, index: Int, total: Int) {
+private fun FullCardFeedSlide(item: DiningFeedItem, index: Int, total: Int, liked: Boolean) {
     Box(modifier = Modifier.fillMaxSize()) {
         Image(
             painter = painterResource(id = item.imageRes),
@@ -501,19 +599,39 @@ private fun FullCardFeedSlide(item: DiningFeedItem, index: Int, total: Int) {
                     )
                 )
         )
-        Surface(
-            shape = RoundedCornerShape(50),
-            color = Color.Black.copy(alpha = 0.5f),
+        Row(
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .padding(14.dp)
+                .padding(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = "$index / $total",
-                style = MaterialTheme.typography.labelSmall,
-                color = Color.White,
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-            )
+            if (liked) {
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = Color(0xFFE53955)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Favorite,
+                        contentDescription = stringResource(R.string.lab_liked_badge),
+                        tint = Color.White,
+                        modifier = Modifier
+                            .padding(horizontal = 10.dp, vertical = 6.dp)
+                            .size(16.dp)
+                    )
+                }
+            }
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = Color.Black.copy(alpha = 0.5f)
+            ) {
+                Text(
+                    text = "$index / $total",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color.White,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                )
+            }
         }
         Column(
             modifier = Modifier

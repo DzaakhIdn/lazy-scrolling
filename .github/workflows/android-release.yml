@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Nomor versi release (contoh: v1.0.0)"
+        description: "Nomor versi release (contoh: v1.1.0)"
         required: true
-        default: "v1.0.0"
+        default: "v1.1.0"
 
 permissions:
   contents: write
@@ -98,9 +98,14 @@ jobs:
           files: ${{ steps.meta.outputs.apk_name }}
           body: |
             ## GeserAja ${{ steps.meta.outputs.tag }}
-            Scroll layar HP atau tablet tanpa sentuhan menggunakan gestur tangan lewat kamera depan.
+            Scroll & like postingan tanpa sentuh layar menggunakan gestur tangan lewat kamera depan.
+
+            ### Yang Baru di v1.1.0
+            - **Scroll 2 jari naik/turun (Rekomendasi):** lebih tenang dan tidak terlalu sensitif terhadap gerakan kecil.
+            - **Like postingan (Double Tap):** cukup **2× ketuk cepat di udara** untuk mengirim *double tap* (like) di Instagram Reels, TikTok, dan YouTube Shorts.
+            - **Cegah balik arah & dukungan Bahasa Indonesia / Inggris otomatis.**
 
             ### Cara Install di HP / Tablet Android
             1. Unduh file **`${{ steps.meta.outputs.apk_name }}`** di bagian **Assets** di bawah.
             2. Buka file `.apk` tersebut (izinkan *Instal dari sumber tidak dikenal* jika diminta).
-            3. Setelah terbuka, berikan izin **Kamera Depan** dan aktifkan **Layanan Aksesibilitas GeserAja** di menu **Beranda**.
+            3. Setelah terbuka, berikan izin **Kamera depan** dan aktifkan **Layanan Aksesibilitas GeserAja** di menu **Beranda**.

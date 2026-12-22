@@ -17,6 +17,8 @@ class GestureSettingsRepository(private val context: Context) {
 
     private object Keys {
         val AXIS_MODE = stringPreferencesKey("axis_mode")
+        val TWO_FINGER_MODE = booleanPreferencesKey("two_finger_mode")
+        val LIKE_GESTURE_ENABLED = booleanPreferencesKey("like_gesture_enabled")
         val INVERT_DIRECTION = booleanPreferencesKey("invert_direction")
         val SENSITIVITY = intPreferencesKey("sensitivity")
         val SCROLL_DISTANCE = stringPreferencesKey("scroll_distance")
@@ -33,13 +35,15 @@ class GestureSettingsRepository(private val context: Context) {
         GestureSettings(
             axisMode = prefs[Keys.AXIS_MODE]?.let { name ->
                 GestureAxisMode.entries.firstOrNull { it.name == name }
-            } ?: GestureAxisMode.HORIZONTAL,
+            } ?: GestureAxisMode.VERTICAL,
+            twoFingerMode = prefs[Keys.TWO_FINGER_MODE] ?: true,
+            likeGestureEnabled = prefs[Keys.LIKE_GESTURE_ENABLED] ?: true,
             invertDirection = prefs[Keys.INVERT_DIRECTION] ?: false,
-            sensitivity = (prefs[Keys.SENSITIVITY] ?: 6).coerceIn(1, 10),
+            sensitivity = (prefs[Keys.SENSITIVITY] ?: 5).coerceIn(1, 10),
             scrollDistance = prefs[Keys.SCROLL_DISTANCE]?.let { name ->
                 ScrollDistance.entries.firstOrNull { it.name == name }
             } ?: ScrollDistance.MEDIUM,
-            cooldownMs = (prefs[Keys.COOLDOWN_MS] ?: 900).coerceIn(400, 1800),
+            cooldownMs = (prefs[Keys.COOLDOWN_MS] ?: 950).coerceIn(400, 1800),
             antiDiningFilter = prefs[Keys.ANTI_DINING_FILTER] ?: true,
             antiBounceGuard = prefs[Keys.ANTI_BOUNCE_GUARD] ?: true,
             hapticFeedback = prefs[Keys.HAPTIC_FEEDBACK] ?: true,
@@ -55,6 +59,18 @@ class GestureSettingsRepository(private val context: Context) {
         context.gestureDataStore.edit {
             it[Keys.AXIS_MODE] = mode.name
             it[Keys.ACTIVE_PRESET] = GesturePreset.CUSTOM.name
+        }
+    }
+
+    suspend fun updateTwoFingerMode(enabled: Boolean) {
+        context.gestureDataStore.edit {
+            it[Keys.TWO_FINGER_MODE] = enabled
+        }
+    }
+
+    suspend fun updateLikeGestureEnabled(enabled: Boolean) {
+        context.gestureDataStore.edit {
+            it[Keys.LIKE_GESTURE_ENABLED] = enabled
         }
     }
 
@@ -112,27 +128,36 @@ class GestureSettingsRepository(private val context: Context) {
             it[Keys.ACTIVE_PRESET] = preset.name
             when (preset) {
                 GesturePreset.DINING -> {
-                    it[Keys.AXIS_MODE] = GestureAxisMode.HORIZONTAL.name
-                    it[Keys.SENSITIVITY] = 6
+                    it[Keys.AXIS_MODE] = GestureAxisMode.VERTICAL.name
+                    it[Keys.TWO_FINGER_MODE] = true
+                    it[Keys.LIKE_GESTURE_ENABLED] = true
+                    it[Keys.SENSITIVITY] = 5
                     it[Keys.SCROLL_DISTANCE] = ScrollDistance.MEDIUM.name
                     it[Keys.COOLDOWN_MS] = 950
                     it[Keys.ANTI_DINING_FILTER] = true
+                    it[Keys.ANTI_BOUNCE_GUARD] = true
                     it[Keys.INVERT_DIRECTION] = false
                 }
                 GesturePreset.REELS -> {
-                    it[Keys.AXIS_MODE] = GestureAxisMode.BOTH.name
-                    it[Keys.SENSITIVITY] = 8
+                    it[Keys.AXIS_MODE] = GestureAxisMode.VERTICAL.name
+                    it[Keys.TWO_FINGER_MODE] = true
+                    it[Keys.LIKE_GESTURE_ENABLED] = true
+                    it[Keys.SENSITIVITY] = 6
                     it[Keys.SCROLL_DISTANCE] = ScrollDistance.LONG.name
-                    it[Keys.COOLDOWN_MS] = 650
+                    it[Keys.COOLDOWN_MS] = 750
                     it[Keys.ANTI_DINING_FILTER] = true
+                    it[Keys.ANTI_BOUNCE_GUARD] = true
                     it[Keys.INVERT_DIRECTION] = false
                 }
                 GesturePreset.READING -> {
                     it[Keys.AXIS_MODE] = GestureAxisMode.VERTICAL.name
+                    it[Keys.TWO_FINGER_MODE] = true
+                    it[Keys.LIKE_GESTURE_ENABLED] = false
                     it[Keys.SENSITIVITY] = 5
                     it[Keys.SCROLL_DISTANCE] = ScrollDistance.SHORT.name
                     it[Keys.COOLDOWN_MS] = 1100
                     it[Keys.ANTI_DINING_FILTER] = true
+                    it[Keys.ANTI_BOUNCE_GUARD] = true
                     it[Keys.INVERT_DIRECTION] = false
                 }
                 GesturePreset.CUSTOM -> Unit

@@ -34,20 +34,24 @@ enum class GestureDirection(
     UP(R.string.gesture_up, R.string.gesture_word_up, "↑"),
     DOWN(R.string.gesture_down, R.string.gesture_word_down, "↓"),
     LEFT(R.string.gesture_left, R.string.gesture_word_left, "←"),
-    RIGHT(R.string.gesture_right, R.string.gesture_word_right, "→")
+    RIGHT(R.string.gesture_right, R.string.gesture_word_right, "→"),
+    DOUBLE_TAP(R.string.gesture_double_tap, R.string.gesture_word_like, "♥")
 }
 
 enum class ScrollAction(@StringRes val labelRes: Int) {
     SCROLL_DOWN(R.string.action_scroll_down),
-    SCROLL_UP(R.string.action_scroll_up)
+    SCROLL_UP(R.string.action_scroll_up),
+    DOUBLE_TAP(R.string.action_double_tap)
 }
 
 data class GestureSettings(
-    val axisMode: GestureAxisMode = GestureAxisMode.HORIZONTAL,
+    val axisMode: GestureAxisMode = GestureAxisMode.VERTICAL,
+    val twoFingerMode: Boolean = true,
+    val likeGestureEnabled: Boolean = true,
     val invertDirection: Boolean = false,
-    val sensitivity: Int = 6, // 1..10
+    val sensitivity: Int = 5, // 1..10 (calmer default for 2-finger scrolling)
     val scrollDistance: ScrollDistance = ScrollDistance.MEDIUM,
-    val cooldownMs: Int = 900, // 400..1800
+    val cooldownMs: Int = 950, // 400..1800
     val antiDiningFilter: Boolean = true,
     val antiBounceGuard: Boolean = true,
     val hapticFeedback: Boolean = true,

@@ -181,21 +181,21 @@ class GestureCameraForegroundService : Service(), LifecycleOwner {
     private fun handleDetectedGesture(event: GestureEvent) {
         val settings = GestureRuntimeBus.activeSettings.value
         GestureRuntimeBus.emitGesture(event)
-        GestureScrollAccessibilityService.performScroll(event.action, settings.scrollDistance)
+        GestureScrollAccessibilityService.performAction(event.action, settings.scrollDistance)
 
         serviceScope.launch(Dispatchers.IO) {
             settingsRepository.incrementScrollCount()
         }
 
         if (settings.hapticFeedback) {
-            triggerHaptic()
+            triggerHaptic(doublePulse = event.action == com.example.data.ScrollAction.DOUBLE_TAP)
         }
         if (settings.soundFeedback) {
             triggerSoftClick()
         }
     }
 
-    private fun triggerHaptic() {
+    private fun triggerHaptic(doublePulse: Boolean = false) {
         try {
             val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 val manager = getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager
@@ -205,10 +205,16 @@ class GestureCameraForegroundService : Service(), LifecycleOwner {
                 getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                vibrator.vibrate(VibrationEffect.createOneShot(35L, VibrationEffect.DEFAULT_AMPLITUDE))
+                if (doublePulse) {
+                    vibrator.vibrate(
+                        VibrationEffect.createWaveform(longArrayOf(0L, 28L, 70L, 38L), -1)
+                    )
+                } else {
+                    vibrator.vibrate(VibrationEffect.createOneShot(35L, VibrationEffect.DEFAULT_AMPLITUDE))
+                }
             } else {
                 @Suppress("DEPRECATION")
-                vibrator.vibrate(35L)
+                vibrator.vibrate(if (doublePulse) 65L else 35L)
             }
         } catch (_: Exception) {
         }

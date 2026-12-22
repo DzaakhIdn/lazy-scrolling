@@ -8,8 +8,8 @@ import com.example.data.ScrollAction
 import com.example.data.ScrollDistance
 
 /**
- * Dispatches smooth system-wide vertical scroll swipes when triggered by
- * camera hand gestures. Does NOT read window content or keystrokes.
+ * Dispatches smooth system-wide vertical scroll swipes and center-screen double taps
+ * (for liking Reels, TikTok, and YouTube Shorts). Does NOT read window content.
  */
 class GestureScrollAccessibilityService : AccessibilityService() {
 
@@ -19,9 +19,13 @@ class GestureScrollAccessibilityService : AccessibilityService() {
 
         fun isConnected(): Boolean = instance != null
 
-        fun performScroll(action: ScrollAction, distance: ScrollDistance): Boolean {
+        fun performAction(action: ScrollAction, distance: ScrollDistance): Boolean {
             val service = instance ?: return false
-            return service.dispatchScrollGesture(action, distance)
+            return when (action) {
+                ScrollAction.DOUBLE_TAP -> service.dispatchDoubleTapGesture()
+                ScrollAction.SCROLL_DOWN, ScrollAction.SCROLL_UP ->
+                    service.dispatchScrollGesture(action, distance)
+            }
         }
     }
 
@@ -45,6 +49,25 @@ class GestureScrollAccessibilityService : AccessibilityService() {
         GestureRuntimeBus.setAccessibilityConnected(false)
     }
 
+    private fun dispatchDoubleTapGesture(): Boolean {
+        val metrics = resources.displayMetrics
+        val x = metrics.widthPixels * 0.50f
+        val y = metrics.heightPixels * 0.48f
+        if (x <= 0f || y <= 0f) return false
+
+        val tapPath1 = Path().apply { moveTo(x, y) }
+        val tapPath2 = Path().apply { moveTo(x, y) }
+
+        val tap1 = GestureDescription.StrokeDescription(tapPath1, 0L, 45L)
+        val tap2 = GestureDescription.StrokeDescription(tapPath2, 145L, 45L)
+
+        val gesture = GestureDescription.Builder()
+            .addStroke(tap1)
+            .addStroke(tap2)
+            .build()
+        return dispatchGesture(gesture, null, null)
+    }
+
     private fun dispatchScrollGesture(action: ScrollAction, distance: ScrollDistance): Boolean {
         val metrics = resources.displayMetrics
         val screenWidth = metrics.widthPixels.toFloat()
@@ -57,16 +80,15 @@ class GestureScrollAccessibilityService : AccessibilityService() {
         val endY: Float
 
         when (action) {
-            // Scrolling content DOWN means finger swipes UP on screen
             ScrollAction.SCROLL_DOWN -> {
                 startY = (screenHeight * 0.5f + swipeLength * 0.5f).coerceAtMost(screenHeight * 0.88f)
                 endY = (screenHeight * 0.5f - swipeLength * 0.5f).coerceAtLeast(screenHeight * 0.14f)
             }
-            // Scrolling content UP means finger swipes DOWN on screen
             ScrollAction.SCROLL_UP -> {
                 startY = (screenHeight * 0.5f - swipeLength * 0.5f).coerceAtLeast(screenHeight * 0.14f)
                 endY = (screenHeight * 0.5f + swipeLength * 0.5f).coerceAtMost(screenHeight * 0.88f)
             }
+            ScrollAction.DOUBLE_TAP -> return dispatchDoubleTapGesture()
         }
 
         val path = Path().apply {

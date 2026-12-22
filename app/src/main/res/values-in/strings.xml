@@ -43,13 +43,16 @@
     <string name="gesture_down">Kibas bawah</string>
     <string name="gesture_left">Kibas kiri</string>
     <string name="gesture_right">Kibas kanan</string>
+    <string name="gesture_double_tap">2× ketuk udara</string>
     <string name="gesture_word_up">Atas</string>
     <string name="gesture_word_down">Bawah</string>
     <string name="gesture_word_left">Kiri</string>
     <string name="gesture_word_right">Kanan</string>
+    <string name="gesture_word_like">Like</string>
 
     <string name="action_scroll_down">Scroll bawah</string>
     <string name="action_scroll_up">Scroll atas</string>
+    <string name="action_double_tap">Double tap • Like</string>
 
     <!-- Home -->
     <string name="home_subtitle">Scroll tanpa sentuh layar</string>
@@ -69,7 +72,7 @@
     <string name="btn_resume_service">Lanjut</string>
     <string name="btn_allow_camera">Izinkan kamera</string>
     <string name="btn_enable_a11y">Aktifkan aksesibilitas</string>
-    <string name="hero_caption">Kibas tangan di depan kamera untuk menggulir layar saat makan.</string>
+    <string name="hero_caption">Gerakkan 2 jari naik/turun untuk scroll, atau ketuk udara 2× untuk like.</string>
 
     <!-- Permissions -->
     <string name="perm_section_title">Izin perangkat</string>
@@ -116,11 +119,17 @@
     <string name="lab_test_scroll_down">Tes bawah</string>
     <string name="lab_btn_up">Atas</string>
     <string name="lab_btn_down">Bawah</string>
+    <string name="lab_btn_like">Tes like</string>
+    <string name="lab_liked_badge">Disukai</string>
 
     <!-- Settings -->
     <string name="settings_title">Pengaturan</string>
     <string name="settings_subtitle">Atur pola gestur dan kenyamanan scroll</string>
     <string name="settings_group_pattern">Pola gestur</string>
+    <string name="settings_two_finger_title">Scroll 2 jari (rekomendasi)</string>
+    <string name="settings_two_finger_desc">Gerak naik/turun lebih tenang dan tidak terlalu sensitif</string>
+    <string name="settings_like_title">Like postingan (double tap)</string>
+    <string name="settings_like_desc">2× ketuk cepat di udara untuk like Reels, TikTok &amp; Shorts</string>
     <string name="settings_invert_title">Balik arah scroll</string>
     <string name="settings_invert_on_desc">Kibas bawah/kanan = scroll ke bawah</string>
     <string name="settings_invert_off_desc">Kibas atas/kiri = scroll ke bawah</string>

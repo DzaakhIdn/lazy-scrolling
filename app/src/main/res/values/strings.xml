@@ -43,13 +43,16 @@
     <string name="gesture_down">Wave down</string>
     <string name="gesture_left">Wave left</string>
     <string name="gesture_right">Wave right</string>
+    <string name="gesture_double_tap">2× air tap</string>
     <string name="gesture_word_up">Up</string>
     <string name="gesture_word_down">Down</string>
     <string name="gesture_word_left">Left</string>
     <string name="gesture_word_right">Right</string>
+    <string name="gesture_word_like">Like</string>
 
     <string name="action_scroll_down">Scroll down</string>
     <string name="action_scroll_up">Scroll up</string>
+    <string name="action_double_tap">Double tap • Like</string>
 
     <!-- Home -->
     <string name="home_subtitle">Scroll without touching the screen</string>
@@ -69,7 +72,7 @@
     <string name="btn_resume_service">Resume</string>
     <string name="btn_allow_camera">Allow camera</string>
     <string name="btn_enable_a11y">Enable accessibility</string>
-    <string name="hero_caption">Wave your hand near the front camera to scroll while you eat.</string>
+    <string name="hero_caption">Move 2 fingers up/down to scroll, or tap twice in the air to like.</string>
 
     <!-- Permissions -->
     <string name="perm_section_title">Device permissions</string>
@@ -116,11 +119,17 @@
     <string name="lab_test_scroll_down">Test down</string>
     <string name="lab_btn_up">Up</string>
     <string name="lab_btn_down">Down</string>
+    <string name="lab_btn_like">Test like</string>
+    <string name="lab_liked_badge">Liked</string>
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
     <string name="settings_subtitle">Tune gesture patterns and scrolling comfort</string>
     <string name="settings_group_pattern">Gesture pattern</string>
+    <string name="settings_two_finger_title">2-finger scroll (recommended)</string>
+    <string name="settings_two_finger_desc">Moves up/down calmly and ignores broad accidental motion</string>
+    <string name="settings_like_title">Like post (double tap)</string>
+    <string name="settings_like_desc">2× quick taps in mid-air to like Reels, TikTok &amp; Shorts</string>
     <string name="settings_invert_title">Invert scroll direction</string>
     <string name="settings_invert_on_desc">Wave down/right = scroll down</string>
     <string name="settings_invert_off_desc">Wave up/left = scroll down</string>

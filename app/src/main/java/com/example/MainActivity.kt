@@ -262,6 +262,8 @@ private fun GeserAjaApp(viewModel: GestureViewModel = viewModel()) {
                         SettingsScreen(
                             settings = settings,
                             onAxisModeChange = viewModel::setAxisMode,
+                            onTwoFingerChange = viewModel::setTwoFingerMode,
+                            onLikeGestureChange = viewModel::setLikeGestureEnabled,
                             onInvertChange = viewModel::setInvertDirection,
                             onSensitivityChange = viewModel::setSensitivity,
                             onScrollDistanceChange = viewModel::setScrollDistance,

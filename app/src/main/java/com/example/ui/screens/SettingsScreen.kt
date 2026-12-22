@@ -16,7 +16,9 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.PanTool
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material.icons.rounded.SwapVert
@@ -51,6 +53,8 @@ import kotlin.math.roundToInt
 fun SettingsScreen(
     settings: GestureSettings,
     onAxisModeChange: (GestureAxisMode) -> Unit,
+    onTwoFingerChange: (Boolean) -> Unit,
+    onLikeGestureChange: (Boolean) -> Unit,
     onInvertChange: (Boolean) -> Unit,
     onSensitivityChange: (Int) -> Unit,
     onScrollDistanceChange: (ScrollDistance) -> Unit,
@@ -121,6 +125,28 @@ fun SettingsScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
+
+                    SettingsDivider()
+
+                    ToggleListItem(
+                        icon = Icons.Rounded.PanTool,
+                        title = stringResource(R.string.settings_two_finger_title),
+                        subtitle = stringResource(R.string.settings_two_finger_desc),
+                        checked = settings.twoFingerMode,
+                        onCheckedChange = onTwoFingerChange,
+                        testTag = "toggle_two_finger"
+                    )
+
+                    SettingsDivider()
+
+                    ToggleListItem(
+                        icon = Icons.Rounded.Favorite,
+                        title = stringResource(R.string.settings_like_title),
+                        subtitle = stringResource(R.string.settings_like_desc),
+                        checked = settings.likeGestureEnabled,
+                        onCheckedChange = onLikeGestureChange,
+                        testTag = "toggle_like_gesture"
+                    )
 
                     SettingsDivider()
 
