@@ -23,6 +23,12 @@ object GestureRuntimeBus {
     private val _isServicePaused = MutableStateFlow(false)
     val isServicePaused: StateFlow<Boolean> = _isServicePaused.asStateFlow()
 
+    private val _isServiceStandby = MutableStateFlow(false)
+    val isServiceStandby: StateFlow<Boolean> = _isServiceStandby.asStateFlow()
+
+    private val _foregroundPackage = MutableStateFlow<String?>(null)
+    val foregroundPackage: StateFlow<String?> = _foregroundPackage.asStateFlow()
+
     private val _isAccessibilityConnected = MutableStateFlow(false)
     val isAccessibilityConnected: StateFlow<Boolean> = _isAccessibilityConnected.asStateFlow()
 
@@ -45,12 +51,24 @@ object GestureRuntimeBus {
         _isServiceRunning.value = running
         if (!running) {
             _isServicePaused.value = false
+            _isServiceStandby.value = false
             _liveTelemetry.value = MotionTelemetry(isTracking = false)
         }
     }
 
     fun setServicePaused(paused: Boolean) {
         _isServicePaused.value = paused
+    }
+
+    fun setServiceStandby(standby: Boolean) {
+        _isServiceStandby.value = standby
+        if (standby) {
+            _liveTelemetry.value = MotionTelemetry(isTracking = false)
+        }
+    }
+
+    fun updateForegroundPackage(packageName: String?) {
+        _foregroundPackage.value = packageName
     }
 
     fun setAccessibilityConnected(connected: Boolean) {

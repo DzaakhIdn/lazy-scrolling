@@ -26,13 +26,18 @@ import androidx.lifecycle.LifecycleRegistry
 import com.example.MainActivity
 import com.example.R
 import com.example.data.GestureEvent
+import com.example.data.GestureSettings
 import com.example.data.GestureSettingsRepository
+import com.example.data.ScrollTargetApps
 import com.example.vision.HandMotionAnalyzer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
@@ -81,6 +86,10 @@ class GestureCameraForegroundService : Service(), LifecycleOwner {
     private var cameraProvider: ProcessCameraProvider? = null
     private var analyzer: HandMotionAnalyzer? = null
     private var isPaused = false
+    private var isCameraBound = false
+    private var isStandby = false
+    private var activeAppName: String? = null
+    private var standbyDebounceJob: Job? = null
     private var toneGenerator: ToneGenerator? = null
 
     override fun onCreate() {
@@ -97,6 +106,21 @@ class GestureCameraForegroundService : Service(), LifecycleOwner {
                 GestureRuntimeBus.updateSettings(settings)
             }
         }
+
+        serviceScope.launch {
+            combine(
+                GestureRuntimeBus.activeSettings,
+                GestureRuntimeBus.foregroundPackage,
+                GestureRuntimeBus.isServicePaused,
+                GestureRuntimeBus.isServiceRunning
+            ) { settings, fgPkg, paused, running ->
+                Triple(settings, fgPkg, paused to running)
+            }.collectLatest { (settings, fgPkg, state) ->
+                val (paused, running) = state
+                if (!running) return@collectLatest
+                reconcileCameraState(settings, fgPkg, paused)
+            }
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -108,19 +132,24 @@ class GestureCameraForegroundService : Service(), LifecycleOwner {
             ACTION_TOGGLE_PAUSE -> {
                 isPaused = !isPaused
                 GestureRuntimeBus.setServicePaused(isPaused)
-                if (isPaused) {
-                    unbindCamera()
-                } else {
-                    bindFrontCamera()
-                }
-                updateNotification()
+                reconcileCameraState(
+                    settings = GestureRuntimeBus.activeSettings.value,
+                    fgPkg = GestureRuntimeBus.foregroundPackage.value,
+                    paused = isPaused
+                )
                 return START_STICKY
             }
             else -> {
                 isPaused = false
                 GestureRuntimeBus.setServicePaused(false)
                 GestureRuntimeBus.setServiceRunning(true)
-                val notification = buildNotification(paused = false)
+                val settings = GestureRuntimeBus.activeSettings.value
+                val fgPkg = GestureRuntimeBus.foregroundPackage.value
+                val allowedNow = ScrollTargetApps.shouldScanForApp(fgPkg, settings)
+                isStandby = !allowedNow
+                activeAppName = ScrollTargetApps.findMatchingGroup(fgPkg, settings.enabledAppGroups)?.displayName
+                GestureRuntimeBus.setServiceStandby(isStandby)
+                val notification = buildNotification(paused = false, standby = isStandby)
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     startForeground(
                         NOTIFICATION_ID,
@@ -130,8 +159,49 @@ class GestureCameraForegroundService : Service(), LifecycleOwner {
                 } else {
                     startForeground(NOTIFICATION_ID, notification)
                 }
-                bindFrontCamera()
+                if (allowedNow) {
+                    bindFrontCamera()
+                } else {
+                    unbindCamera()
+                }
                 return START_STICKY
+            }
+        }
+    }
+
+    private fun reconcileCameraState(
+        settings: GestureSettings,
+        fgPkg: String?,
+        paused: Boolean
+    ) {
+        standbyDebounceJob?.cancel()
+        val matchedGroup = ScrollTargetApps.findMatchingGroup(fgPkg, settings.enabledAppGroups)
+        activeAppName = matchedGroup?.displayName
+
+        if (paused) {
+            isStandby = false
+            GestureRuntimeBus.setServiceStandby(false)
+            unbindCamera()
+            updateNotification()
+            return
+        }
+
+        val shouldScan = ScrollTargetApps.shouldScanForApp(fgPkg, settings)
+        if (shouldScan) {
+            isStandby = false
+            GestureRuntimeBus.setServiceStandby(false)
+            if (!isCameraBound) {
+                bindFrontCamera()
+            }
+            updateNotification()
+        } else {
+            // Brief debounce avoids flapping the camera during quick system transitions
+            standbyDebounceJob = serviceScope.launch {
+                if (isCameraBound) delay(600L)
+                isStandby = true
+                GestureRuntimeBus.setServiceStandby(true)
+                unbindCamera()
+                updateNotification()
             }
         }
     }
@@ -171,7 +241,9 @@ class GestureCameraForegroundService : Service(), LifecycleOwner {
                 } else {
                     provider.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, imageAnalysis)
                 }
+                isCameraBound = true
             } catch (_: Exception) {
+                isCameraBound = false
                 // Camera unavailable (e.g., emulator without webcam or held by another app)
                 stopCameraAndSelf()
             }
@@ -179,6 +251,7 @@ class GestureCameraForegroundService : Service(), LifecycleOwner {
     }
 
     private fun handleDetectedGesture(event: GestureEvent) {
+        if (isPaused || isStandby) return
         val settings = GestureRuntimeBus.activeSettings.value
         GestureRuntimeBus.emitGesture(event)
         GestureScrollAccessibilityService.performAction(event.action, settings.scrollDistance)
@@ -235,10 +308,14 @@ class GestureCameraForegroundService : Service(), LifecycleOwner {
             analyzer?.reset()
             cameraProvider?.unbindAll()
         } catch (_: Exception) {
+        } finally {
+            isCameraBound = false
         }
     }
 
     private fun stopCameraAndSelf() {
+        standbyDebounceJob?.cancel()
+        isStandby = false
         unbindCamera()
         GestureRuntimeBus.setServiceRunning(false)
         stopForeground(STOP_FOREGROUND_REMOVE)
@@ -260,7 +337,7 @@ class GestureCameraForegroundService : Service(), LifecycleOwner {
         }
     }
 
-    private fun buildNotification(paused: Boolean): Notification {
+    private fun buildNotification(paused: Boolean, standby: Boolean): Notification {
         val openAppIntent = PendingIntent.getActivity(
             this,
             0,
@@ -284,8 +361,22 @@ class GestureCameraForegroundService : Service(), LifecycleOwner {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
-        val title = getString(if (paused) R.string.notif_title_paused else R.string.notif_title_active)
-        val text = getString(if (paused) R.string.notif_text_paused else R.string.notif_text_active)
+        val settings = GestureRuntimeBus.activeSettings.value
+        val title = when {
+            paused -> getString(R.string.notif_title_paused)
+            standby -> getString(R.string.notif_title_standby)
+            activeAppName != null && settings.onlyScrollApps ->
+                getString(R.string.notif_title_active_app, activeAppName)
+            else -> getString(R.string.notif_title_active)
+        }
+        val text = when {
+            paused -> getString(R.string.notif_text_paused)
+            standby -> getString(
+                R.string.notif_text_standby,
+                ScrollTargetApps.formatActiveGroupNames(settings.enabledAppGroups)
+            )
+            else -> getString(R.string.notif_text_active)
+        }
         val toggleLabel = getString(if (paused) R.string.notif_action_resume else R.string.notif_action_pause)
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
@@ -302,13 +393,14 @@ class GestureCameraForegroundService : Service(), LifecycleOwner {
 
     private fun updateNotification() {
         val manager = getSystemService(NotificationManager::class.java)
-        manager.notify(NOTIFICATION_ID, buildNotification(paused = isPaused))
+        manager.notify(NOTIFICATION_ID, buildNotification(paused = isPaused, standby = isStandby))
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onDestroy() {
         super.onDestroy()
+        standbyDebounceJob?.cancel()
         unbindCamera()
         GestureRuntimeBus.setServiceRunning(false)
         toneGenerator?.release()

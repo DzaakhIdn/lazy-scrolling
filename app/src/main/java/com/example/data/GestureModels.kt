@@ -54,6 +54,8 @@ data class GestureSettings(
     val cooldownMs: Int = 950, // 400..1800
     val antiDiningFilter: Boolean = true,
     val antiBounceGuard: Boolean = true,
+    val onlyScrollApps: Boolean = true,
+    val enabledAppGroups: Set<ScrollAppGroup> = ScrollAppGroup.DEFAULT_GROUPS,
     val hapticFeedback: Boolean = true,
     val soundFeedback: Boolean = false,
     val activePreset: GesturePreset = GesturePreset.DINING,

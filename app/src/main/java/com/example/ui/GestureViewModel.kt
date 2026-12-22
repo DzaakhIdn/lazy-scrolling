@@ -16,6 +16,7 @@ import com.example.data.GesturePreset
 import com.example.data.GestureSettings
 import com.example.data.GestureSettingsRepository
 import com.example.data.MotionTelemetry
+import com.example.data.ScrollAppGroup
 import com.example.data.ScrollDistance
 import com.example.service.GestureCameraForegroundService
 import com.example.service.GestureRuntimeBus
@@ -46,6 +47,8 @@ class GestureViewModel(application: Application) : AndroidViewModel(application)
 
     val isServiceRunning: StateFlow<Boolean> = GestureRuntimeBus.isServiceRunning
     val isServicePaused: StateFlow<Boolean> = GestureRuntimeBus.isServicePaused
+    val isServiceStandby: StateFlow<Boolean> = GestureRuntimeBus.isServiceStandby
+    val foregroundPackage: StateFlow<String?> = GestureRuntimeBus.foregroundPackage
     val telemetry: StateFlow<MotionTelemetry> = GestureRuntimeBus.liveTelemetry
     val lastGestureEvent: StateFlow<GestureEvent?> = GestureRuntimeBus.lastGestureEvent
     val gestureEvents = GestureRuntimeBus.gestureEvents
@@ -123,6 +126,14 @@ class GestureViewModel(application: Application) : AndroidViewModel(application)
 
     fun setAntiBounceGuard(enabled: Boolean) {
         viewModelScope.launch { repository.updateAntiBounceGuard(enabled) }
+    }
+
+    fun setOnlyScrollApps(enabled: Boolean) {
+        viewModelScope.launch { repository.updateOnlyScrollApps(enabled) }
+    }
+
+    fun toggleAppGroup(group: ScrollAppGroup) {
+        viewModelScope.launch { repository.toggleAppGroup(group) }
     }
 
     fun setHapticFeedback(enabled: Boolean) {

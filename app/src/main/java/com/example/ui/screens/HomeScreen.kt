@@ -69,6 +69,7 @@ import com.example.data.GestureEvent
 import com.example.data.GesturePreset
 import com.example.data.GestureSettings
 import com.example.data.MotionTelemetry
+import com.example.data.ScrollTargetApps
 import com.example.ui.PermissionStatus
 
 @Composable
@@ -77,6 +78,8 @@ fun HomeScreen(
     permissions: PermissionStatus,
     isServiceRunning: Boolean,
     isServicePaused: Boolean,
+    isServiceStandby: Boolean,
+    foregroundPackage: String?,
     telemetry: MotionTelemetry,
     lastEvent: GestureEvent?,
     onToggleService: () -> Unit,
@@ -91,23 +94,30 @@ fun HomeScreen(
 ) {
     var showA11yDialog by remember { mutableStateOf(false) }
 
+    val activeAppName = remember(foregroundPackage, settings.enabledAppGroups) {
+        ScrollTargetApps.findMatchingGroup(foregroundPackage, settings.enabledAppGroups)?.displayName
+    }
+
     val statusLabel = when {
-        isServiceRunning && !isServicePaused -> stringResource(R.string.status_active)
-        isServicePaused -> stringResource(R.string.status_paused)
+        isServiceRunning && isServicePaused -> stringResource(R.string.status_paused)
+        isServiceRunning && isServiceStandby -> stringResource(R.string.status_standby)
+        isServiceRunning -> stringResource(R.string.status_active)
         permissions.cameraGranted && permissions.accessibilityGranted -> stringResource(R.string.status_ready)
         else -> stringResource(R.string.status_setup_needed)
     }
 
     val statusContainer = when {
-        isServiceRunning && !isServicePaused -> MaterialTheme.colorScheme.secondaryContainer
-        isServicePaused -> MaterialTheme.colorScheme.tertiaryContainer
+        isServiceRunning && isServicePaused -> MaterialTheme.colorScheme.tertiaryContainer
+        isServiceRunning && isServiceStandby -> MaterialTheme.colorScheme.tertiaryContainer
+        isServiceRunning -> MaterialTheme.colorScheme.secondaryContainer
         permissions.cameraGranted && permissions.accessibilityGranted -> MaterialTheme.colorScheme.primaryContainer
         else -> MaterialTheme.colorScheme.surfaceContainerHigh
     }
 
     val statusContent = when {
-        isServiceRunning && !isServicePaused -> MaterialTheme.colorScheme.onSecondaryContainer
-        isServicePaused -> MaterialTheme.colorScheme.onTertiaryContainer
+        isServiceRunning && isServicePaused -> MaterialTheme.colorScheme.onTertiaryContainer
+        isServiceRunning && isServiceStandby -> MaterialTheme.colorScheme.onTertiaryContainer
+        isServiceRunning -> MaterialTheme.colorScheme.onSecondaryContainer
         permissions.cameraGranted && permissions.accessibilityGranted -> MaterialTheme.colorScheme.onPrimaryContainer
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
@@ -191,23 +201,31 @@ fun HomeScreen(
                             ) {
                                 Text(
                                     text = when {
-                                        isServiceRunning && !isServicePaused -> stringResource(R.string.scanner_active_title)
-                                        isServicePaused -> stringResource(R.string.scanner_paused_title)
+                                        isServiceRunning && isServicePaused -> stringResource(R.string.scanner_paused_title)
+                                        isServiceRunning && isServiceStandby -> stringResource(R.string.scanner_standby_title)
+                                        isServiceRunning && activeAppName != null && settings.onlyScrollApps ->
+                                            stringResource(R.string.scanner_active_app_title, activeAppName)
+                                        isServiceRunning -> stringResource(R.string.scanner_active_title)
                                         else -> stringResource(R.string.scanner_ready_title)
                                     },
                                     style = MaterialTheme.typography.titleLarge,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
-                                    text = if (isServiceRunning && !isServicePaused) {
-                                        val modeText = stringResource(settings.axisMode.labelRes)
-                                        val stateText = stringResource(
-                                            if (telemetry.hasMotion) R.string.scanner_motion_detected
-                                            else R.string.scanner_waiting
+                                    text = when {
+                                        isServiceRunning && isServiceStandby -> stringResource(
+                                            R.string.scanner_standby_fmt,
+                                            ScrollTargetApps.formatActiveGroupNames(settings.enabledAppGroups)
                                         )
-                                        stringResource(R.string.scanner_active_fmt, modeText, stateText)
-                                    } else {
-                                        stringResource(R.string.hero_caption)
+                                        isServiceRunning && !isServicePaused -> {
+                                            val modeText = stringResource(settings.axisMode.labelRes)
+                                            val stateText = stringResource(
+                                                if (telemetry.hasMotion) R.string.scanner_motion_detected
+                                                else R.string.scanner_waiting
+                                            )
+                                            stringResource(R.string.scanner_active_fmt, modeText, stateText)
+                                        }
+                                        else -> stringResource(R.string.hero_caption)
                                     },
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant

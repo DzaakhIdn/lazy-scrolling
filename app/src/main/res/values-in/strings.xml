@@ -12,8 +12,11 @@
     <string name="notif_channel_name">Layanan Gestur GeserAja</string>
     <string name="notif_channel_desc">Menampilkan status aktif pemindai gestur tangan saat Anda membuka aplikasi lain.</string>
     <string name="notif_title_active">Mode Bebas Sentuh Aktif</string>
+    <string name="notif_title_active_app">Aktif di %1$s</string>
+    <string name="notif_title_standby">Siaga (Kamera Mati)</string>
     <string name="notif_title_paused">Mode Bebas Sentuh Dijeda</string>
     <string name="notif_text_active">Kibas tangan di depan kamera untuk scroll layar.</string>
+    <string name="notif_text_standby">Menunggu: %1$s</string>
     <string name="notif_text_paused">Ketuk Lanjut untuk kembali memindai gestur tangan.</string>
     <string name="notif_action_pause">Jeda</string>
     <string name="notif_action_resume">Lanjut</string>
@@ -57,10 +60,14 @@
     <!-- Home -->
     <string name="home_subtitle">Scroll tanpa sentuh layar</string>
     <string name="status_active">Aktif</string>
+    <string name="status_standby">Siaga</string>
     <string name="status_paused">Dijeda</string>
     <string name="status_ready">Siap</string>
     <string name="status_setup_needed">Perlu Izin</string>
     <string name="scanner_active_title">Pemindai aktif</string>
+    <string name="scanner_active_app_title">Aktif di %1$s</string>
+    <string name="scanner_standby_title">Siaga • kamera mati</string>
+    <string name="scanner_standby_fmt">Otomatis aktif saat buka %1$s</string>
     <string name="scanner_paused_title">Pemindai dijeda</string>
     <string name="scanner_ready_title">Siap digunakan</string>
     <string name="scanner_motion_detected">gerakan terbaca</string>
@@ -147,6 +154,17 @@
     <string name="settings_haptic_desc">Umpan balik singkat saat scroll berhasil</string>
     <string name="settings_sound_title">Bunyi klik lembut</string>
     <string name="settings_sound_desc">Nada pendek konfirmasi gestur</string>
+    <string name="settings_group_target_apps">Aplikasi target</string>
+    <string name="settings_only_scroll_apps_title">Hanya di aplikasi scroll</string>
+    <string name="settings_only_scroll_apps_desc">Kamera otomatis mati di luar aplikasi pilihan supaya HP lebih adem &amp; hemat baterai</string>
+    <string name="settings_target_apps_hint">Minimal 1 aplikasi dipilih. Tidak membaca isi layar.</string>
+    <string name="target_app_instagram">Instagram</string>
+    <string name="target_app_tiktok">TikTok</string>
+    <string name="target_app_youtube">YouTube</string>
+    <string name="target_app_threads">Threads</string>
+    <string name="target_app_facebook">Facebook</string>
+    <string name="target_app_x">X</string>
+    <string name="target_app_reddit">Reddit</string>
     <string name="settings_group_data">Data &amp; privasi</string>
     <string name="settings_stats_title">Statistik scroll</string>
     <string name="settings_stats_fmt">%1$d kali tercatat</string>

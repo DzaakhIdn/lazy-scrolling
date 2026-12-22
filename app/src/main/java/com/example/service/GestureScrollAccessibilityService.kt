@@ -6,10 +6,12 @@ import android.graphics.Path
 import android.view.accessibility.AccessibilityEvent
 import com.example.data.ScrollAction
 import com.example.data.ScrollDistance
+import com.example.data.ScrollTargetApps
 
 /**
  * Dispatches smooth system-wide vertical scroll swipes and center-screen double taps
- * (for liking Reels, TikTok, and YouTube Shorts). Does NOT read window content.
+ * (for liking Reels, TikTok, and YouTube Shorts). Does NOT read window content — only
+ * checks event.packageName on window state changes for optional auto-standby.
  */
 class GestureScrollAccessibilityService : AccessibilityService() {
 
@@ -36,7 +38,10 @@ class GestureScrollAccessibilityService : AccessibilityService() {
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        // Intentionally unused — we never inspect screen content.
+        if (event?.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
+        val pkg = event.packageName?.toString() ?: return
+        if (ScrollTargetApps.shouldIgnoreTransientPackage(pkg)) return
+        GestureRuntimeBus.updateForegroundPackage(pkg)
     }
 
     override fun onInterrupt() {

@@ -4,6 +4,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,6 +18,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.PanTool
@@ -24,6 +28,7 @@ import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material.icons.rounded.SwapVert
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -46,9 +51,11 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.GestureAxisMode
 import com.example.data.GestureSettings
+import com.example.data.ScrollAppGroup
 import com.example.data.ScrollDistance
 import kotlin.math.roundToInt
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(
     settings: GestureSettings,
@@ -61,6 +68,8 @@ fun SettingsScreen(
     onCooldownChange: (Int) -> Unit,
     onAntiDiningChange: (Boolean) -> Unit,
     onAntiBounceChange: (Boolean) -> Unit,
+    onOnlyScrollAppsChange: (Boolean) -> Unit,
+    onToggleAppGroup: (ScrollAppGroup) -> Unit,
     onHapticChange: (Boolean) -> Unit,
     onSoundChange: (Boolean) -> Unit,
     onResetCount: () -> Unit,
@@ -294,6 +303,61 @@ fun SettingsScreen(
                         onCheckedChange = onSoundChange,
                         testTag = "toggle_sound"
                     )
+                }
+            }
+
+            // Target scroll apps (auto-standby outside selected apps)
+            item {
+                SettingsGroup(title = stringResource(R.string.settings_group_target_apps)) {
+                    ToggleListItem(
+                        icon = Icons.Rounded.Apps,
+                        title = stringResource(R.string.settings_only_scroll_apps_title),
+                        subtitle = stringResource(R.string.settings_only_scroll_apps_desc),
+                        checked = settings.onlyScrollApps,
+                        onCheckedChange = onOnlyScrollAppsChange,
+                        testTag = "toggle_only_scroll_apps"
+                    )
+
+                    if (settings.onlyScrollApps) {
+                        SettingsDivider()
+                        Column(
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                ScrollAppGroup.entries.forEach { group ->
+                                    val selected = group in settings.enabledAppGroups
+                                    FilterChip(
+                                        selected = selected,
+                                        onClick = { onToggleAppGroup(group) },
+                                        label = { Text(stringResource(group.labelRes)) },
+                                        leadingIcon = if (selected) {
+                                            {
+                                                Icon(
+                                                    imageVector = Icons.Rounded.Check,
+                                                    contentDescription = null,
+                                                    modifier = Modifier.size(16.dp)
+                                                )
+                                            }
+                                        } else {
+                                            null
+                                        },
+                                        modifier = Modifier
+                                            .height(48.dp)
+                                            .testTag("target_app_${group.name.lowercase()}")
+                                    )
+                                }
+                            }
+                            Text(
+                                text = stringResource(R.string.settings_target_apps_hint),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
                 }
             }
 

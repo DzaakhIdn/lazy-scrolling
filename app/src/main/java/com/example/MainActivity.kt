@@ -100,6 +100,8 @@ private fun GeserAjaApp(viewModel: GestureViewModel = viewModel()) {
     val permissions by viewModel.permissionStatus.collectAsStateWithLifecycle()
     val isServiceRunning by viewModel.isServiceRunning.collectAsStateWithLifecycle()
     val isServicePaused by viewModel.isServicePaused.collectAsStateWithLifecycle()
+    val isServiceStandby by viewModel.isServiceStandby.collectAsStateWithLifecycle()
+    val foregroundPackage by viewModel.foregroundPackage.collectAsStateWithLifecycle()
     val telemetry by viewModel.telemetry.collectAsStateWithLifecycle()
     val lastEvent by viewModel.lastGestureEvent.collectAsStateWithLifecycle()
 
@@ -228,6 +230,8 @@ private fun GeserAjaApp(viewModel: GestureViewModel = viewModel()) {
                             permissions = permissions,
                             isServiceRunning = isServiceRunning,
                             isServicePaused = isServicePaused,
+                            isServiceStandby = isServiceStandby,
+                            foregroundPackage = foregroundPackage,
                             telemetry = telemetry,
                             lastEvent = lastEvent,
                             onToggleService = {
@@ -249,7 +253,7 @@ private fun GeserAjaApp(viewModel: GestureViewModel = viewModel()) {
                         LabScreen(
                             settings = settings,
                             cameraGranted = permissions.cameraGranted,
-                            isServiceRunning = isServiceRunning,
+                            isServiceRunning = isServiceRunning && !isServicePaused && !isServiceStandby,
                             serviceTelemetry = telemetry,
                             serviceGestureEvents = viewModel.gestureEvents,
                             onRequestCameraPermission = {
@@ -270,6 +274,8 @@ private fun GeserAjaApp(viewModel: GestureViewModel = viewModel()) {
                             onCooldownChange = viewModel::setCooldownMs,
                             onAntiDiningChange = viewModel::setAntiDiningFilter,
                             onAntiBounceChange = viewModel::setAntiBounceGuard,
+                            onOnlyScrollAppsChange = viewModel::setOnlyScrollApps,
+                            onToggleAppGroup = viewModel::toggleAppGroup,
                             onHapticChange = viewModel::setHapticFeedback,
                             onSoundChange = viewModel::setSoundFeedback,
                             onResetCount = viewModel::resetTotalScrollCount

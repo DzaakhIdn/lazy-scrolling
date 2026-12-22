@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -25,6 +26,8 @@ class GestureSettingsRepository(private val context: Context) {
         val COOLDOWN_MS = intPreferencesKey("cooldown_ms")
         val ANTI_DINING_FILTER = booleanPreferencesKey("anti_dining_filter")
         val ANTI_BOUNCE_GUARD = booleanPreferencesKey("anti_bounce_guard")
+        val ONLY_SCROLL_APPS = booleanPreferencesKey("only_scroll_apps")
+        val ENABLED_APP_GROUPS = stringSetPreferencesKey("enabled_app_groups")
         val HAPTIC_FEEDBACK = booleanPreferencesKey("haptic_feedback")
         val SOUND_FEEDBACK = booleanPreferencesKey("sound_feedback")
         val ACTIVE_PRESET = stringPreferencesKey("active_preset")
@@ -46,6 +49,12 @@ class GestureSettingsRepository(private val context: Context) {
             cooldownMs = (prefs[Keys.COOLDOWN_MS] ?: 950).coerceIn(400, 1800),
             antiDiningFilter = prefs[Keys.ANTI_DINING_FILTER] ?: true,
             antiBounceGuard = prefs[Keys.ANTI_BOUNCE_GUARD] ?: true,
+            onlyScrollApps = prefs[Keys.ONLY_SCROLL_APPS] ?: true,
+            enabledAppGroups = prefs[Keys.ENABLED_APP_GROUPS]?.let { saved ->
+                saved.mapNotNull { name ->
+                    ScrollAppGroup.entries.firstOrNull { it.name == name }
+                }.toSet().ifEmpty { ScrollAppGroup.DEFAULT_GROUPS }
+            } ?: ScrollAppGroup.DEFAULT_GROUPS,
             hapticFeedback = prefs[Keys.HAPTIC_FEEDBACK] ?: true,
             soundFeedback = prefs[Keys.SOUND_FEEDBACK] ?: false,
             activePreset = prefs[Keys.ACTIVE_PRESET]?.let { name ->
@@ -112,6 +121,30 @@ class GestureSettingsRepository(private val context: Context) {
     suspend fun updateAntiBounceGuard(enabled: Boolean) {
         context.gestureDataStore.edit {
             it[Keys.ANTI_BOUNCE_GUARD] = enabled
+        }
+    }
+
+    suspend fun updateOnlyScrollApps(enabled: Boolean) {
+        context.gestureDataStore.edit {
+            it[Keys.ONLY_SCROLL_APPS] = enabled
+        }
+    }
+
+    suspend fun toggleAppGroup(group: ScrollAppGroup) {
+        context.gestureDataStore.edit { prefs ->
+            val current = prefs[Keys.ENABLED_APP_GROUPS]?.mapNotNull { name ->
+                ScrollAppGroup.entries.firstOrNull { it.name == name }
+            }?.toMutableSet() ?: ScrollAppGroup.DEFAULT_GROUPS.toMutableSet()
+
+            if (group in current) {
+                // Keep at least one target app active so auto-standby never becomes permanently dead
+                if (current.size > 1) {
+                    current.remove(group)
+                }
+            } else {
+                current.add(group)
+            }
+            prefs[Keys.ENABLED_APP_GROUPS] = current.map { it.name }.toSet()
         }
     }
 
