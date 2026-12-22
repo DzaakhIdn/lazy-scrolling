@@ -1,105 +1,138 @@
-# GeserAja
+<div align="center">
+  <img src="app/src/main/res/drawable/ic_geseraja_icon.png" alt="Logo GeserAja" width="112" />
 
-**Scroll layar HP tanpa menyentuh layar, cukup kibas tangan di depan kamera depan.**
-Praktis saat tangan sedang kotor karena makan, masak, atau pegang sesuatu.
+  # GeserAja
 
----
+  **Scroll layar HP atau tablet tanpa sentuh layar — cukup kibas tangan di depan kamera depan.**  
+  Praktis saat tangan sedang kotor karena makan, masak, atau memegang sesuatu.
 
-## ✨ Fitur
-
-- 🖐️ **Scroll bebas sentuh** di aplikasi apa pun (feed, Reels, TikTok, artikel) lewat kibasan tangan.
-- 🔒 **100% lokal di perangkat.** Aplikasi tidak meminta izin internet, tidak merekam video, dan tidak membaca isi layar.
-- 🍜 **Filter anti-makan** yang meredam gerakan kecil di area tengah bawah kamera (mulut yang mengunyah, sendok).
-- ↩️ **Cegah balik arah**, supaya tangan yang turun kembali ke posisi semula tidak memicu scroll ke arah sebaliknya.
-- 🎛️ **Bisa diatur**: arah gestur, sensitivitas, jeda antar-scroll, jarak scroll, dan balik arah.
-- ⚡ **Preset cepat**: Mode Makan, Reels & TikTok, dan Baca Artikel.
-- 🧪 **Halaman Uji Coba** dengan pratinjau kamera dan radar gerakan, untuk latihan tanpa perlu izin Aksesibilitas.
-- 🔔 **Berjalan di latar belakang** dengan notifikasi berisi tombol Jeda, Lanjut, dan Hentikan.
-- 📳 Umpan balik getar halus dan bunyi klik (opsional).
+  ![Android](https://img.shields.io/badge/Android-7.0%2B%20(API%2024)-3DDC84?logo=android&logoColor=white)
+  ![Kotlin](https://img.shields.io/badge/Kotlin-Compose%20M3-7F52FF?logo=kotlin&logoColor=white)
+  ![Privacy](https://img.shields.io/badge/Privasi-100%25%20Lokal-006399)
+  ![Language](https://img.shields.io/badge/Bahasa-ID%20%7C%20EN-6848F5)
+</div>
 
 ---
 
-## 📲 Cara Install (untuk pengguna)
+## 📱 Pratinjau Aplikasi
 
-1. Buka halaman [**Releases**](https://github.com/DzaakhIdn/lazy-scrolling/releases) dan unduh file `GeserAja-vX.X.X.apk` di bagian **Assets**.
-2. Buka file `.apk` tersebut. Jika diminta, izinkan **Instal dari sumber tidak dikenal**.
-3. Buka aplikasi **GeserAja**, lalu di menu **Beranda** aktifkan tiga izin berikut:
+> *Gambar di bawah adalah pratinjau antarmuka (UI preview) Material Design 3. Kamu bisa mengganti file di `docs/screenshots/` dengan screenshot asli dari perangkatmu kapan saja.*
 
-   | Izin | Untuk apa |
+| Beranda | Uji Coba | Atur |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/home.jpg" alt="Pratinjau Beranda GeserAja" width="230" /> | <img src="docs/screenshots/lab.jpg" alt="Pratinjau Uji Coba GeserAja" width="230" /> | <img src="docs/screenshots/settings.jpg" alt="Pratinjau Pengaturan GeserAja" width="230" /> |
+| Status layanan, tombol **Mulai**, checklist izin, preset cepat, & pintasan **Info Aplikasi** | Pratinjau kamera depan + radar gerakan, zona aman wajah, mode **Artikel** & **Kartu penuh** | Pola gestur, sensitivitas, jeda anti-double, jarak scroll, **Filter anti-makan**, & **Cegah balik arah** |
+
+---
+
+## ✨ Fitur Utama
+
+- 🖐️ **Scroll bebas sentuh** di aplikasi apa pun (TikTok, Instagram Reels, YouTube Shorts, browser, resep, dll.) lewat kibasan tangan.
+- 🎨 **Material Design 3 & Dynamic Color** — rapi, minimalis, mengikuti tema **Terang/Gelap** dan warna wallpaper perangkat (Android 12+), serta adaptif untuk **tablet** (*Navigation Rail* otomatis).
+- 🌐 **Bilingual otomatis (ID / EN)** — otomatis mengikuti bahasa perangkat (**Bahasa Indonesia** & **English**). Pada Android 13+/Samsung, bahasa juga bisa dipilih khusus per-aplikasi lewat **Info Aplikasi → Bahasa**.
+- 🔒 **100% lokal di perangkat** — tanpa izin internet, tanpa merekam/mengirim video, dan tanpa membaca isi layar.
+- 🍜 **Filter anti-makan** — meredam gerakan kecil di area tengah bawah kamera (mulut mengunyah / sendok).
+- ↩️ **Cegah balik arah** — mengabaikan gerakan pelan saat tangan turun kembali ke posisi semula agar tidak memicu scroll balik secara tidak sengaja.
+- 🎛️ **Kalibrasi fleksibel** — atur arah gestur, sensitivitas, jeda anti-double, jarak scroll, dan balik arah.
+- ⚡ **Preset cepat** — **Mode makan**, **Reels & TikTok**, dan **Baca artikel**.
+- 🧪 **Halaman Uji Coba** — tes kibasan tangan langsung dengan pratinjau kamera dan radar gerakan tanpa perlu izin Aksesibilitas.
+- 🔔 **Berjalan di latar belakang** — notifikasi praktis berisi tombol **Jeda / Lanjut** dan **Hentikan**.
+- 📳 Umpan balik **getar halus** dan **bunyi klik lembut** (opsional).
+
+---
+
+## 📲 Cara Install
+
+1. Buka halaman [**Releases**](https://github.com/DzaakhIdn/lazy-scrolling/releases) dan unduh file `GeserAja-vX.X.X.apk` pada bagian **Assets**.
+2. Buka file `.apk` tersebut. Jika diminta, izinkan **Instal dari sumber tidak dikenal / Unknown apps**.
+3. Buka **GeserAja**, lalu di tab **Beranda** aktifkan tiga izin berikut:
+
+   | Izin | Fungsi |
    | --- | --- |
-   | 📷 **Kamera depan** | Membaca gerakan tangan secara lokal |
-   | ♿ **Aksesibilitas** | Menjalankan scroll di aplikasi lain |
-   | 🔔 **Notifikasi** | Tombol jeda dan hentikan cepat |
+   | 📷 **Kamera depan** | Membaca arah kibasan tangan secara lokal di HP |
+   | ♿ **Aksesibilitas** | Menjalankan usapan scroll otomatis di aplikasi lain |
+   | 🔔 **Notifikasi** | Menampilkan tombol cepat Jeda & Hentikan |
 
-4. Tekan **Mulai**. Selesai, sekarang buka aplikasi lain dan kibas tangan di depan kamera.
+4. Ketuk **Mulai**, lalu buka aplikasi favoritmu dan kibaskan tangan di depan kamera.
 
-### ⚠️ Muncul "App was denied access"?
+### ⚠️ Muncul "App was denied access" di Samsung / Android 13+?
 
-Karena GeserAja dipasang dari file APK (bukan Play Store), Android 13+ dan HP Samsung mengunci izin Aksesibilitas secara otomatis. Cara membukanya:
+Karena GeserAja dipasang dari file **APK** (bukan Play Store/Galaxy Store), Android 13+ dan HP Samsung secara otomatis mengunci izin **Aksesibilitas** (*Restricted settings*). Cara membukanya hanya sekali:
 
-1. Buka **Aksesibilitas**, lalu ketuk **GeserAja** sekali. Jika muncul *"App was denied access"*, tutup saja.
-2. Buka **Info Aplikasi** GeserAja, ketuk ikon **⋮** (kanan atas), lalu pilih **"Izinkan pengaturan terbatas"** / **"Allow restricted settings"**.
-3. Kembali ke **Aksesibilitas** dan aktifkan **GeserAja**.
-
-Di dalam aplikasi sudah ada tombol pintas **Info Aplikasi** dan **Aksesibilitas** untuk langkah ini.
+1. Buka **Aksesibilitas**, ketuk **GeserAja Scroll Bebas Sentuh** sekali (jika muncul *"App was denied access"*, tutup).
+2. Buka **Info Aplikasi** GeserAja (ada tombol pintasnya langsung di **Beranda**), ketuk ikon **⋮** (kanan atas), lalu pilih **"Izinkan pengaturan terbatas" / "Allow restricted settings"**.
+3. Kembali ke **Aksesibilitas**, lalu aktifkan **GeserAja Scroll Bebas Sentuh**.
 
 ---
 
-## 🖐️ Cara Pakai
+## 🖐️ Cara Penggunaan
 
-| Gestur di depan kamera | Hasil scroll |
+### Mulai cepat (3 langkah)
+
+1. **Siapkan posisi HP:** Sandarkan HP atau tablet sedikit miring (sekitar 15–25°) di sebelah mangkuk/piring dengan jarak tangan **25–45 cm** dari kamera depan.
+2. **Pilih mode & latihan sebentar:** Gunakan preset **Mode makan** (kibas kiri/kanan agar gerak sendok di depan wajah tidak mengganggu), lalu coba di tab **Uji Coba**.
+3. **Nyalakan & pakai di aplikasi lain:** Kembali ke **Beranda**, ketuk **Mulai**, lalu buka TikTok, Instagram Reels, atau browser tanpa menyentuh layar.
+
+### Arti gestur tangan
+
+| Gestur di depan kamera | Hasil scroll (bawaan) |
 | --- | --- |
-| Kibas ke **atas** ↑ atau ke **kiri** ← | Scroll ke bawah (konten berikutnya) |
-| Kibas ke **bawah** ↓ atau ke **kanan** → | Scroll ke atas (konten sebelumnya) |
+| Kibas ke **atas** ↑ atau ke **kiri** ← | **Scroll bawah** (konten berikutnya) |
+| Kibas ke **bawah** ↓ atau ke **kanan** → | **Scroll atas** (konten sebelumnya) |
 
-Aktifkan **Balik arah scroll** di menu **Atur** kalau ingin arahnya dibalik.
+> Aktifkan **Balik arah scroll** di tab **Atur** jika ingin menukar arah di atas.
 
-**Tips supaya gestur terbaca:**
+### Tips supaya gestur akurat
 
-- Kibas dengan cepat dan jelas, bukan gerakan pelan. Gerakan yang lambat sengaja diabaikan.
-- Gerakkan tangan lurus ke satu arah.
-- Setelah scroll, ada jeda singkat sebelum gestur berikutnya bisa terbaca (atur di **Jeda anti-double**).
-- Kalau belum yakin, latihan dulu di menu **Uji Coba**.
+- Lakukan kibasan yang **tegas dan cukup cepat** — gerakan pelan saat menurunkan tangan kembali ke meja sengaja diabaikan oleh fitur **Cegah balik arah**.
+- Gunakan arah **Samping (Kiri / Kanan)** saat makan dengan sendok/sumpit di depan wajah.
+- Beri jeda singkat antar-kibasan sesuai pengaturan **Jeda anti-double**.
+- Kalau tangan tetap ingin memicu arah sebaliknya secara langsung, lakukan kibasan **lebih cepat dan sedikit lebih lebar**.
 
 ### Preset cepat
 
-| Preset | Arah gestur | Sensitivitas | Jarak scroll | Jeda |
-| --- | --- | --- | --- | --- |
-| 🍜 **Mode Makan** (bawaan) | Kiri / Kanan | 6 | Standar | 950 ms |
-| 🎬 **Reels & TikTok** | Semua Arah | 8 | Penuh | 650 ms |
-| 📖 **Baca Artikel** | Atas / Bawah | 5 | Pendek | 1100 ms |
+| Preset | Pola gestur | Sensitivitas | Jarak scroll | Jeda |
+| --- | --- | :---: | :---: | :---: |
+| 🍜 **Mode makan** (bawaan) | Kiri / Kanan | 6 | Standar | 950 ms |
+| 🎬 **Reels & TikTok** | Semua arah | 8 | Penuh | 650 ms |
+| 📖 **Baca artikel** | Atas / Bawah | 5 | Pendek | 1100 ms |
 
-Mengubah pengaturan gestur secara manual (arah, sensitivitas, jeda, jarak, filter anti-makan, balik arah) akan mengganti preset menjadi **Kustom**.
+Mengubah salah satu pengaturan gestur secara manual otomatis mengganti preset menjadi **Kustom**.
 
-### Pengaturan (menu Atur)
+### Daftar pengaturan (tab Atur)
 
 | Pengaturan | Pilihan | Bawaan |
 | --- | --- | --- |
-| Pola gestur | Atas / Bawah, Kiri / Kanan, Semua Arah | Kiri / Kanan |
+| Pola gestur | Vertikal, Samping, Semua | Samping |
 | Balik arah scroll | Nyala / Mati | Mati |
-| Sensitivitas | 1 sampai 10 | 6 |
-| Jeda anti-double | 400 sampai 1800 ms | 900 ms |
-| Jarak scroll | Pendek (34% layar), Standar (56%), Penuh (78%) | Standar |
+| Sensitivitas | 1 – 10 | 6 |
+| Jeda anti-double | 0,4 – 1,8 detik | 0,9 detik |
+| Jarak scroll | Pendek (34%), Standar (56%), Penuh (78%) | Standar |
 | Filter anti-makan | Nyala / Mati | Nyala |
 | Cegah balik arah | Nyala / Mati | Nyala |
 | Getar halus | Nyala / Mati | Nyala |
 | Bunyi klik lembut | Nyala / Mati | Mati |
-| Statistik scroll | Lihat jumlah dan reset | 0 |
+| Statistik scroll | Lihat total & reset | 0 |
+
+### Mengganti bahasa (ID / EN)
+
+- Secara otomatis mengikuti **bahasa perangkat** kamu.
+- Pada **Android 13+ / Samsung One UI**: buka **Info Aplikasi GeserAja → Bahasa (Language)** untuk memilih **Bahasa Indonesia** atau **English** khusus aplikasi ini.
 
 ---
 
-## ⚙️ Cara Kerjanya
+## ⚙️ Cara Kerja (Arsitektur Singkat)
 
-```
+```text
 Kamera depan ──► HandMotionAnalyzer ──► GestureRuntimeBus ──► GestureScrollAccessibilityService
  (CameraX)      (deteksi gerakan)      (state aplikasi)       (menjalankan swipe di layar)
 ```
 
-1. **Kamera** (CameraX) mengirim frame ke `HandMotionAnalyzer`. Hanya kanal kecerahan (Y) yang dibaca, lalu diringkas menjadi grid 16 × 20.
-2. **Deteksi gerakan**: perubahan kecerahan antar-frame dihitung per sel. Titik pusat gerakan dilacak selama sekitar 480 ms.
-3. **Validasi gestur**: gerakan baru dianggap kibasan kalau cukup jauh, cukup cepat, dan cukup lurus. Filter anti-makan menurunkan bobot area tengah bawah kamera, dan pelindung balik arah mengabaikan gerakan berlawanan yang pelan setelah scroll.
-4. **Scroll**: `GestureScrollAccessibilityService` mengirim satu gerakan swipe vertikal ke layar sesuai jarak scroll yang dipilih. Layanan ini tidak membaca isi jendela (`canRetrieveWindowContent="false"`).
-5. **Latar belakang**: `GestureCameraForegroundService` menjaga kamera tetap aktif saat kamu membuka aplikasi lain, lengkap dengan notifikasi. Kalau HP tidak punya kamera depan, kamera belakang yang dipakai.
+1. **CameraX** mengirim frame ke `HandMotionAnalyzer`. Hanya kanal kecerahan (`Y`) yang dipakai lalu diringkas menjadi grid **16 × 20** (ringan & hemat baterai).
+2. **Deteksi gerakan**: perubahan kecerahan antar-frame dihitung per sel dan titik pusat gerakan dilacak selama ~480 ms.
+3. **Validasi gestur**: gerakan baru dianggap kibasan jika cukup jauh, cukup cepat, dan cukup lurus. **Filter anti-makan** meredam bobot area tengah bawah kamera, sementara **Cegah balik arah** menolak gerakan balik yang pelan setelah scroll.
+4. **Scroll layar**: `GestureScrollAccessibilityService` mengirim satu swipe vertikal sesuai jarak pilihan tanpa membaca isi layar (`canRetrieveWindowContent="false"`).
+5. **Latar belakang**: `GestureCameraForegroundService` menjaga kamera tetap memindai saat kamu berpindah ke aplikasi lain, lengkap dengan kontrol di notifikasi. Jika perangkat tidak memiliki kamera depan, kamera belakang dipakai sebagai cadangan.
 
 ---
 
@@ -107,20 +140,16 @@ Kamera depan ──► HandMotionAnalyzer ──► GestureRuntimeBus ──► 
 
 ### Kebutuhan
 
-- **Android Studio** versi terbaru, atau JDK 21 untuk build lewat terminal (sama seperti di GitHub Actions)
-- **Android SDK Platform 37** dan **Build-Tools 37.0.0**
-- HP Android **7.0 (API 24)** ke atas yang punya kamera
-
-Gradle Wrapper (Gradle 9.3.1) sudah ada di repo, jadi tidak perlu install Gradle terpisah.
-
-### Langkah
+- **Android Studio** terbaru, atau **JDK 21** untuk build lewat terminal
+- **Android SDK Platform 37 (`platforms;android-37.0`)** dan **Build-Tools 37.0.0**
+- Perangkat Android **7.0 (API 24)** ke atas dengan kamera
 
 ```bash
 # 1. Clone repo
 git clone https://github.com/DzaakhIdn/lazy-scrolling.git
 cd lazy-scrolling
 
-# 2. Buat debug.keystore (file ini tidak ikut di repo, tapi dibutuhkan build debug)
+# 2. Siapkan debug.keystore (bila belum ada di root)
 keytool -genkeypair -v \
   -keystore debug.keystore \
   -storepass android \
@@ -134,81 +163,80 @@ chmod +x gradlew
 ./gradlew :app:assembleDebug
 ```
 
-Hasil APK ada di `app/build/outputs/apk/debug/app-debug.apk`. Pasang ke HP yang tersambung dengan:
+File APK akan tersedia di `app/build/outputs/apk/debug/app-debug.apk`. Untuk langsung pasang ke perangkat terhubung:
 
 ```bash
 ./gradlew :app:installDebug
 ```
 
-> 💡 File `.env` tidak wajib. Build otomatis memakai `.env.example` sebagai cadangan, dan aplikasi ini tidak memakai API key apa pun.
-
-### Menjalankan test
-
-```bash
-./gradlew test                  # unit test (termasuk Robolectric)
-./gradlew connectedAndroidTest  # instrumented test, butuh HP/emulator tersambung
-```
-
-### Build release
-
-Build `release` ditandatangani dengan keystore milikmu sendiri. Siapkan file `my-upload-key.jks` di root proyek (atau isi `KEYSTORE_PATH`) beserta variabel lingkungan berikut, lalu jalankan `./gradlew :app:assembleRelease`.
-
-| Variabel | Keterangan |
-| --- | --- |
-| `KEYSTORE_PATH` | Lokasi keystore (opsional, bawaan `my-upload-key.jks` di root) |
-| `STORE_PASSWORD` | Password keystore |
-| `KEY_PASSWORD` | Password key dengan alias `upload` |
-
 ---
 
 ## 🚀 Rilis Otomatis (GitHub Actions)
 
-Workflow [`.github/workflows/android-release.yml`](.github/workflows/android-release.yml) membuat APK dan GitHub Release secara otomatis.
+Workflow [`.github/workflows/android-release.yml`](.github/workflows/android-release.yml) otomatis membangun APK dan memublikasikannya ke **GitHub Releases**:
 
-- **Lewat tag**: push tag yang diawali `v`.
+- **Manual:** Tab **Actions** → **Build & Release APK GeserAja** → **Run workflow** → masukkan versi (contoh `v1.0.5`).
+- **Lewat tag:**
 
   ```bash
-  git tag v1.0.4
-  git push origin v1.0.4
+  git tag v1.0.5
+  git push origin v1.0.5
   ```
-
-- **Manual**: buka tab **Actions**, pilih **Build & Release APK GeserAja**, klik **Run workflow**, lalu isi nomor versi (contoh `v1.0.4`).
-
-Workflow akan membuat APK debug bernama `GeserAja-<versi>.apk` dan melampirkannya ke halaman Release.
 
 ---
 
 ## 📁 Struktur Proyek
 
-```
-app/src/main/java/com/example/
-├── MainActivity.kt                      # Navigasi: Beranda, Uji Coba, Atur
-├── data/
-│   ├── GestureModels.kt                 # Model pengaturan, arah gestur, preset
-│   ├── GestureSettingsRepository.kt     # Simpan pengaturan (DataStore)
-│   └── DemoFeedData.kt                  # Isi feed latihan di halaman Uji Coba
-├── service/
-│   ├── GestureCameraForegroundService.kt   # Kamera di latar belakang + notifikasi
-│   ├── GestureScrollAccessibilityService.kt # Menjalankan swipe scroll
-│   └── GestureRuntimeBus.kt                 # State bersama antar komponen
-├── vision/
-│   └── HandMotionAnalyzer.kt            # Algoritma deteksi kibasan tangan
-└── ui/
-    ├── GestureViewModel.kt
-    ├── components/MotionRadarOverlay.kt # Pratinjau kamera + radar gerakan
-    ├── screens/                         # HomeScreen, LabScreen, SettingsScreen
-    └── theme/
+```text
+.
+├── docs/screenshots/                          # Pratinjau UI untuk README (home, lab, settings)
+└── app/src/main/
+    ├── res/
+    │   ├── values/strings.xml                 # Bahasa Inggris (default)
+    │   ├── values-in/strings.xml              # Bahasa Indonesia
+    │   └── xml/locales_config.xml             # Konfigurasi bahasa per-aplikasi (Android 13+)
+    └── java/com/example/
+        ├── MainActivity.kt                    # Navigasi adaptif (NavigationBar / NavigationRail)
+        ├── data/
+        │   ├── GestureModels.kt               # Model pengaturan, arah gestur, preset (@StringRes)
+        │   ├── GestureSettingsRepository.kt   # Simpan preferensi lokal (DataStore)
+        │   └── DemoFeedData.kt                # Feed latihan di halaman Uji Coba
+        ├── service/
+        │   ├── GestureCameraForegroundService.kt   # Kamera latar belakang + notifikasi
+        │   ├── GestureScrollAccessibilityService.kt # Pengirim swipe scroll otomatis
+        │   └── GestureRuntimeBus.kt                # State bersama antar komponen
+        ├── vision/
+        │   └── HandMotionAnalyzer.kt          # Deteksi kibasan + filter anti-makan & anti-balik
+        └── ui/
+            ├── GestureViewModel.kt
+            ├── components/MotionRadarOverlay.kt    # Pratinjau kamera + radar gerakan
+            ├── screens/                            # HomeScreen, LabScreen, SettingsScreen
+            └── theme/                              # Material Design 3 + Dynamic Color
 ```
 
 ---
 
 ## 🧰 Teknologi
 
-- [Kotlin](https://kotlinlang.org) + [Jetpack Compose](https://developer.android.com/jetpack/compose) (Material 3)
-- [CameraX](https://developer.android.com/training/camerax) untuk analisis frame kamera
-- [DataStore Preferences](https://developer.android.com/topic/libraries/architecture/datastore) untuk menyimpan pengaturan
-- Navigation Compose, Lifecycle ViewModel, Kotlin Coroutines
-- Android `AccessibilityService` untuk menjalankan gerakan scroll
+- **Kotlin** + **Jetpack Compose** (**Material Design 3** & **Dynamic Color**)
+- **CameraX** untuk analisis frame kamera depan secara real-time
+- **DataStore Preferences** untuk menyimpan kalibrasi lokal
+- **Navigation Compose**, **Lifecycle ViewModel**, **Kotlin Coroutines & Flow**
+- **Android AccessibilityService** untuk menjalankan gerakan scroll lintas aplikasi
+
+---
+
+<details>
+<summary><strong>🇬🇧 English Summary</strong></summary>
+
+**GeserAja** lets you scroll your Android phone or tablet completely hands-free using front-camera hand waves — ideal while eating or cooking.
+
+- **100% On-Device & Private:** No internet permission, no video recording, and `canRetrieveWindowContent="false"`.
+- **Smart Filters:** Includes **Anti-dining filter** (dampens subtle lower-center mouth/utensil movement) and **Prevent bounce-back** (ignores slow motion when lowering your hand back to rest).
+- **Automatic Language Support:** Follows your device language (**English** and **Bahasa Indonesia**), plus Android 13+ per-app language selection.
+- **Quick Setup:** Download the latest APK from [Releases](https://github.com/DzaakhIdn/lazy-scrolling/releases), grant **Front camera** & **Accessibility** (on Android 13+/Samsung, tap **App Info → ⋮ → Allow restricted settings** once), then press **Start**.
+
+</details>
 
 ---
 
