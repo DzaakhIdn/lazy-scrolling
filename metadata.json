@@ -1,0 +1,6 @@
+{
+  "name": "GeserAja",
+  "description": "Scroll layar HP tanpa sentuhan menggunakan gestur tangan lewat kamera depan, praktis saat sedang makan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

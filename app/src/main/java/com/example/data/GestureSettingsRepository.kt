@@ -1,0 +1,144 @@
+package com.example.data
+
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+
+private val Context.gestureDataStore: DataStore<Preferences> by preferencesDataStore(name = "geseraja_prefs")
+
+class GestureSettingsRepository(private val context: Context) {
+
+    private object Keys {
+        val AXIS_MODE = stringPreferencesKey("axis_mode")
+        val INVERT_DIRECTION = booleanPreferencesKey("invert_direction")
+        val SENSITIVITY = intPreferencesKey("sensitivity")
+        val SCROLL_DISTANCE = stringPreferencesKey("scroll_distance")
+        val COOLDOWN_MS = intPreferencesKey("cooldown_ms")
+        val ANTI_DINING_FILTER = booleanPreferencesKey("anti_dining_filter")
+        val HAPTIC_FEEDBACK = booleanPreferencesKey("haptic_feedback")
+        val SOUND_FEEDBACK = booleanPreferencesKey("sound_feedback")
+        val ACTIVE_PRESET = stringPreferencesKey("active_preset")
+        val TOTAL_SCROLL_COUNT = intPreferencesKey("total_scroll_count")
+    }
+
+    val settingsFlow: Flow<GestureSettings> = context.gestureDataStore.data.map { prefs ->
+        GestureSettings(
+            axisMode = prefs[Keys.AXIS_MODE]?.let { name ->
+                GestureAxisMode.entries.firstOrNull { it.name == name }
+            } ?: GestureAxisMode.HORIZONTAL,
+            invertDirection = prefs[Keys.INVERT_DIRECTION] ?: false,
+            sensitivity = (prefs[Keys.SENSITIVITY] ?: 6).coerceIn(1, 10),
+            scrollDistance = prefs[Keys.SCROLL_DISTANCE]?.let { name ->
+                ScrollDistance.entries.firstOrNull { it.name == name }
+            } ?: ScrollDistance.MEDIUM,
+            cooldownMs = (prefs[Keys.COOLDOWN_MS] ?: 900).coerceIn(400, 1800),
+            antiDiningFilter = prefs[Keys.ANTI_DINING_FILTER] ?: true,
+            hapticFeedback = prefs[Keys.HAPTIC_FEEDBACK] ?: true,
+            soundFeedback = prefs[Keys.SOUND_FEEDBACK] ?: false,
+            activePreset = prefs[Keys.ACTIVE_PRESET]?.let { name ->
+                GesturePreset.entries.firstOrNull { it.name == name }
+            } ?: GesturePreset.DINING,
+            totalScrollCount = prefs[Keys.TOTAL_SCROLL_COUNT] ?: 0
+        )
+    }
+
+    suspend fun updateAxisMode(mode: GestureAxisMode) {
+        context.gestureDataStore.edit {
+            it[Keys.AXIS_MODE] = mode.name
+            it[Keys.ACTIVE_PRESET] = GesturePreset.CUSTOM.name
+        }
+    }
+
+    suspend fun updateInvertDirection(invert: Boolean) {
+        context.gestureDataStore.edit {
+            it[Keys.INVERT_DIRECTION] = invert
+            it[Keys.ACTIVE_PRESET] = GesturePreset.CUSTOM.name
+        }
+    }
+
+    suspend fun updateSensitivity(value: Int) {
+        context.gestureDataStore.edit {
+            it[Keys.SENSITIVITY] = value.coerceIn(1, 10)
+            it[Keys.ACTIVE_PRESET] = GesturePreset.CUSTOM.name
+        }
+    }
+
+    suspend fun updateScrollDistance(distance: ScrollDistance) {
+        context.gestureDataStore.edit {
+            it[Keys.SCROLL_DISTANCE] = distance.name
+            it[Keys.ACTIVE_PRESET] = GesturePreset.CUSTOM.name
+        }
+    }
+
+    suspend fun updateCooldownMs(ms: Int) {
+        context.gestureDataStore.edit {
+            it[Keys.COOLDOWN_MS] = ms.coerceIn(400, 1800)
+            it[Keys.ACTIVE_PRESET] = GesturePreset.CUSTOM.name
+        }
+    }
+
+    suspend fun updateAntiDiningFilter(enabled: Boolean) {
+        context.gestureDataStore.edit {
+            it[Keys.ANTI_DINING_FILTER] = enabled
+            it[Keys.ACTIVE_PRESET] = GesturePreset.CUSTOM.name
+        }
+    }
+
+    suspend fun updateHapticFeedback(enabled: Boolean) {
+        context.gestureDataStore.edit { it[Keys.HAPTIC_FEEDBACK] = enabled }
+    }
+
+    suspend fun updateSoundFeedback(enabled: Boolean) {
+        context.gestureDataStore.edit { it[Keys.SOUND_FEEDBACK] = enabled }
+    }
+
+    suspend fun applyPreset(preset: GesturePreset) {
+        context.gestureDataStore.edit {
+            it[Keys.ACTIVE_PRESET] = preset.name
+            when (preset) {
+                GesturePreset.DINING -> {
+                    it[Keys.AXIS_MODE] = GestureAxisMode.HORIZONTAL.name
+                    it[Keys.SENSITIVITY] = 6
+                    it[Keys.SCROLL_DISTANCE] = ScrollDistance.MEDIUM.name
+                    it[Keys.COOLDOWN_MS] = 950
+                    it[Keys.ANTI_DINING_FILTER] = true
+                    it[Keys.INVERT_DIRECTION] = false
+                }
+                GesturePreset.REELS -> {
+                    it[Keys.AXIS_MODE] = GestureAxisMode.BOTH.name
+                    it[Keys.SENSITIVITY] = 8
+                    it[Keys.SCROLL_DISTANCE] = ScrollDistance.LONG.name
+                    it[Keys.COOLDOWN_MS] = 650
+                    it[Keys.ANTI_DINING_FILTER] = true
+                    it[Keys.INVERT_DIRECTION] = false
+                }
+                GesturePreset.READING -> {
+                    it[Keys.AXIS_MODE] = GestureAxisMode.VERTICAL.name
+                    it[Keys.SENSITIVITY] = 5
+                    it[Keys.SCROLL_DISTANCE] = ScrollDistance.SHORT.name
+                    it[Keys.COOLDOWN_MS] = 1100
+                    it[Keys.ANTI_DINING_FILTER] = true
+                    it[Keys.INVERT_DIRECTION] = false
+                }
+                GesturePreset.CUSTOM -> Unit
+            }
+        }
+    }
+
+    suspend fun incrementScrollCount() {
+        context.gestureDataStore.edit { prefs ->
+            prefs[Keys.TOTAL_SCROLL_COUNT] = (prefs[Keys.TOTAL_SCROLL_COUNT] ?: 0) + 1
+        }
+    }
+
+    suspend fun resetScrollCount() {
+        context.gestureDataStore.edit { it[Keys.TOTAL_SCROLL_COUNT] = 0 }
+    }
+}

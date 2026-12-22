@@ -1,0 +1,72 @@
+<resources>
+    <string name="app_name">GeserAja</string>
+    <string name="accessibility_service_label">GeserAja Scroll Bebas Sentuh</string>
+    <string name="accessibility_service_description">Memungkinkan GeserAja melakukan gerakan scroll otomatis di layar saat kamera depan mendeteksi kibasan tangan Anda. Tidak ada video yang direkam atau dikirim keluar dari perangkat.</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Beranda</string>
+    <string name="nav_lab">Uji Coba</string>
+    <string name="nav_settings">Atur</string>
+
+    <!-- Notification -->
+    <string name="notif_channel_name">Layanan Gestur GeserAja</string>
+    <string name="notif_channel_desc">Menampilkan status aktif pemindai gestur tangan saat Anda membuka aplikasi lain.</string>
+    <string name="notif_title_active">Mode Bebas Sentuh Aktif</string>
+    <string name="notif_title_paused">Mode Bebas Sentuh Dijeda</string>
+    <string name="notif_text_active">Kibas tangan di depan kamera untuk scroll layar.</string>
+    <string name="notif_text_paused">Ketuk Lanjut untuk kembali memindai gestur tangan.</string>
+    <string name="notif_action_pause">Jeda</string>
+    <string name="notif_action_resume">Lanjut</string>
+    <string name="notif_action_stop">Hentikan</string>
+
+    <!-- Home -->
+    <string name="home_subtitle">Scroll santai tanpa sentuh layar</string>
+    <string name="status_active">Aktif Memindai</string>
+    <string name="status_paused">Dijeda</string>
+    <string name="status_ready">Siap Digunakan</string>
+    <string name="status_setup_needed">Perlu Izin</string>
+    <string name="btn_start_service">Mulai Mode Makan</string>
+    <string name="btn_stop_service">Hentikan Mode</string>
+    <string name="btn_pause_service">Jeda</string>
+    <string name="btn_resume_service">Lanjut</string>
+    <string name="hero_caption">Cukup kibaskan tangan di depan kamera depan — tangan tetap bersih saat makan.</string>
+
+    <!-- Permissions -->
+    <string name="perm_section_title">Kesiapan Perangkat</string>
+    <string name="perm_camera_title">Akses Kamera Depan</string>
+    <string name="perm_camera_desc">Membaca arah gerakan tangan secara langsung di HP</string>
+    <string name="perm_a11y_title">Layanan Aksesibilitas</string>
+    <string name="perm_a11y_desc">Menjalankan scroll otomatis di TikTok, IG, &amp; aplikasi lain</string>
+    <string name="perm_notif_title">Notifikasi Kontrol Cepat</string>
+    <string name="perm_notif_desc">Tombol Jeda &amp; Hentikan dari panel notifikasi</string>
+    <string name="perm_granted">Aktif</string>
+    <string name="perm_action_enable">Aktifkan</string>
+    <string name="perm_dialog_a11y_title">Izin Layanan Scroll</string>
+    <string name="perm_dialog_a11y_body">GeserAja membutuhkan Layanan Aksesibilitas hanya untuk menjalankan usapan scroll saat kamera mendeteksi kibasan tangan Anda.\n\n• Tidak membaca isi layar atau kata sandi.\n• Tidak merekam atau mengunggah video kamera.\n• Semua proses berjalan 100% di HP ini.</string>
+    <string name="perm_dialog_open_settings">Buka Pengaturan</string>
+    <string name="perm_dialog_cancel">Nanti Saja</string>
+
+    <!-- Metrics & Presets -->
+    <string name="metric_total_scrolls">Total Scroll</string>
+    <string name="metric_last_gesture">Gestur Terakhir</string>
+    <string name="metric_active_mode">Pola Aktif</string>
+    <string name="preset_section_title">Preset Cepat</string>
+    <string name="preset_dining">Mode Makan</string>
+    <string name="preset_reels">Reels &amp; TikTok</string>
+    <string name="preset_reading">Baca Artikel</string>
+
+    <!-- Lab -->
+    <string name="lab_title">Uji Coba Gestur</string>
+    <string name="lab_subtitle">Coba kibaskan tangan di depan kamera untuk menggulir feed di bawah</string>
+    <string name="lab_mode_article">Artikel</string>
+    <string name="lab_mode_video">Kartu Penuh</string>
+    <string name="lab_camera_off">Aktifkan kamera untuk mulai membaca gerakan tangan secara langsung.</string>
+    <string name="lab_turn_on_camera">Buka Kamera</string>
+    <string name="lab_test_scroll_up">Tes Atas</string>
+    <string name="lab_test_scroll_down">Tes Bawah</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Pengaturan Gestur</string>
+    <string name="settings_subtitle">Sesuaikan kenyamanan scroll sesuai gaya makanmu</string>
+    <string name="settings_privacy_badge">100% Privat • Diproses Lokal Tanpa Server</string>
+</resources>
