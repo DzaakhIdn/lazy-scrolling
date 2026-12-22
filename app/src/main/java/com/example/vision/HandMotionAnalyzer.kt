@@ -34,11 +34,11 @@ class HandMotionAnalyzer(
         private const val CELL_COUNT = GRID_W * GRID_H
 
         // Tightened bottom-center Anti-Makan mouth/chin zone (shared with MotionRadarOverlay)
-        const val MOUTH_MIN_X = 0.38f
-        const val MOUTH_MAX_X = 0.62f
-        const val MOUTH_MIN_Y = 0.58f
-        const val MOUTH_MAX_Y = 0.90f
-        private const val MOUTH_ZONE_WEIGHT = 0.45f
+        const val MOUTH_MIN_X = 0.40f
+        const val MOUTH_MAX_X = 0.60f
+        const val MOUTH_MIN_Y = 0.62f
+        const val MOUTH_MAX_Y = 0.88f
+        private const val MOUTH_ZONE_WEIGHT = 0.50f
 
         // Normalize energy by a realistic 2-finger/hand cluster (~24 of 320 cells)
         // instead of 80 cells so compact finger movements never get diluted out.
@@ -46,19 +46,20 @@ class HandMotionAnalyzer(
 
         private const val MAX_TRAIL_AGE_MS = 520L
         private const val MIN_TRAIL_SAMPLES = 3
-        private const val DIRECTIONAL_PURITY_THRESHOLD = 0.54f
-        private const val AXIS_DOMINANCE_RATIO = 1.12f
-        private const val MIN_RETURN_GUARD_MS = 1600L
+        private const val DIRECTIONAL_PURITY_THRESHOLD = 0.52f
+        private const val AXIS_DOMINANCE_RATIO = 1.10f
+        private const val MIN_RETURN_GUARD_MS = 1250L
 
-        // Double-tap ("2x ketuk udara") Like detector parameters
-        private const val DOUBLE_TAP_MIN_GAP_MS = 30L
-        private const val DOUBLE_TAP_MAX_GAP_MS = 950L
-        private const val DOUBLE_TAP_MAX_DRIFT = 0.34f
-        private const val DOUBLE_TAP_COOLDOWN_MS = 1400L
-        private const val AFTER_SCROLL_LIKE_GUARD_MS = 650L
-        private const val BURST_MIN_DURATION_MS = 20L
-        private const val BURST_MAX_DURATION_MS = 450L
-        private const val BURST_MAX_SWEEP = 0.24f
+        // Double-tap ("2x ketuk udara") Like detector parameters — intentionally strict
+        // so single waves, pauses, and upward scroll flicks never falsely trigger Like.
+        private const val DOUBLE_TAP_MIN_GAP_MS = 110L
+        private const val DOUBLE_TAP_MAX_GAP_MS = 680L
+        private const val DOUBLE_TAP_MAX_DRIFT = 0.20f
+        private const val DOUBLE_TAP_COOLDOWN_MS = 1600L
+        private const val AFTER_SCROLL_LIKE_GUARD_MS = 1000L
+        private const val BURST_MIN_DURATION_MS = 35L
+        private const val BURST_MAX_DURATION_MS = 280L
+        private const val BURST_MAX_SWEEP = 0.14f
     }
 
     private data class TrailSample(
@@ -176,10 +177,10 @@ class HandMotionAnalyzer(
             // Keep pixelDiffThreshold balanced across both modes; twoFingerMode filters by
             // cluster compactness (rejecting whole-body shifts & lighting flashes) instead of
             // penalizing small finger sensitivity.
-            val pixelDiffThreshold = 0.115f - sensNorm * 0.055f
-            val frameEnergyTrigger = 0.036f - sensNorm * 0.018f
-            val tapPeakTrigger = 0.088f - sensNorm * 0.034f
-            val minDisplacement = 0.25f - sensNorm * 0.10f
+            val pixelDiffThreshold = 0.110f - sensNorm * 0.052f
+            val frameEnergyTrigger = 0.032f - sensNorm * 0.016f
+            val tapPeakTrigger = 0.095f - sensNorm * 0.032f
+            val minDisplacement = 0.22f - sensNorm * 0.09f
 
             var totalWeight = 0f
             var focusWeightedX = 0f
@@ -256,9 +257,10 @@ class HandMotionAnalyzer(
                 clusterEnergy >= frameEnergyTrigger
 
             val hasTapMotion = focusWeightSum > 0f &&
-                activeCells in 2..95 &&
-                spreadX <= 0.38f &&
-                (peakCellExcess >= tapPeakTrigger || clusterEnergy >= frameEnergyTrigger * 0.72f)
+                activeCells in 3..65 &&
+                spreadX <= 0.30f &&
+                clusterEnergy >= frameEnergyTrigger * 1.05f &&
+                peakCellExcess >= tapPeakTrigger
 
             var centroidX = lastCentroidX
             var centroidY = lastCentroidY
@@ -291,51 +293,11 @@ class HandMotionAnalyzer(
                 }
             }
 
-            // 1. Evaluate Like (Air Double-Tap) gesture using tap-tuned cluster signal
+            // 1. Evaluate scroll trajectory FIRST so crisp upward/downward flicks always win
+            //    and never get hijacked or locked out by the double-tap Like detector.
             var emitted = false
-            if (settings.likeGestureEnabled && cooldownFraction == 0f) {
-                val likeCooldownOk = lastLikeTriggerMs == 0L ||
-                    (nowMs - lastLikeTriggerMs) >= DOUBLE_TAP_COOLDOWN_MS
-                val afterScrollGuardOk = lastTriggerMs == 0L ||
-                    elapsedSinceTrigger >= AFTER_SCROLL_LIKE_GUARD_MS
-
-                val doubleTapDetected = updateDoubleTapDetector(
-                    active = hasTapMotion,
-                    cx = motionX,
-                    cy = motionY,
-                    clusterEnergy = clusterEnergy,
-                    peakCell = peakCellExcess,
-                    energyFloor = frameEnergyTrigger * 0.65f,
-                    peakFloor = tapPeakTrigger * 0.90f,
-                    antiDiningFilter = settings.antiDiningFilter,
-                    nowMs = nowMs
-                )
-
-                if (doubleTapDetected && likeCooldownOk && afterScrollGuardOk) {
-                    lastLikeTriggerMs = nowMs
-                    lastTriggerMs = nowMs
-                    lastTriggeredDirection = GestureDirection.DOUBLE_TAP
-                    trail.clear()
-                    resetDoubleTap()
-                    eventCounter += 1
-                    emitted = true
-                    onGestureDetected(
-                        GestureEvent(
-                            id = eventCounter,
-                            direction = GestureDirection.DOUBLE_TAP,
-                            action = ScrollAction.DOUBLE_TAP,
-                            timestampMs = System.currentTimeMillis(),
-                            confidence = 0.90f
-                        )
-                    )
-                }
-            } else {
-                resetDoubleTap()
-            }
-
-            // 2. Evaluate focused 2-finger / swipe scroll trajectory if out of cooldown
-            if (!emitted && cooldownFraction == 0f && trail.size >= MIN_TRAIL_SAMPLES) {
-                val returnGuardMs = maxOf((cooldownMs * 1.9f).toLong(), MIN_RETURN_GUARD_MS)
+            if (cooldownFraction == 0f && trail.size >= MIN_TRAIL_SAMPLES) {
+                val returnGuardMs = maxOf((cooldownMs * 1.35f).toLong(), MIN_RETURN_GUARD_MS)
                 val inReturnGuard = settings.antiBounceGuard &&
                     lastTriggerMs > 0L &&
                     elapsedSinceTrigger < returnGuardMs
@@ -353,6 +315,7 @@ class HandMotionAnalyzer(
                     trail.clear()
                     resetDoubleTap()
                     eventCounter += 1
+                    emitted = true
                     onGestureDetected(
                         GestureEvent(
                             id = eventCounter,
@@ -363,6 +326,52 @@ class HandMotionAnalyzer(
                         )
                     )
                 }
+            }
+
+            // 2. Evaluate Like (Air Double-Tap) only when not actively scrolling
+            val trailIsWideSwipe = trail.size >= 2 &&
+                hypot(trail.last().x - trail.first().x, trail.last().y - trail.first().y) > 0.16f
+            if (!emitted && settings.likeGestureEnabled && cooldownFraction == 0f) {
+                if (trailIsWideSwipe) {
+                    resetDoubleTap()
+                } else {
+                    val likeCooldownOk = lastLikeTriggerMs == 0L ||
+                        (nowMs - lastLikeTriggerMs) >= DOUBLE_TAP_COOLDOWN_MS
+                    val afterScrollGuardOk = lastTriggerMs == 0L ||
+                        elapsedSinceTrigger >= AFTER_SCROLL_LIKE_GUARD_MS
+
+                    val doubleTapDetected = updateDoubleTapDetector(
+                        active = hasTapMotion,
+                        cx = motionX,
+                        cy = motionY,
+                        clusterEnergy = clusterEnergy,
+                        peakCell = peakCellExcess,
+                        energyFloor = frameEnergyTrigger * 1.10f,
+                        peakFloor = tapPeakTrigger * 1.12f,
+                        antiDiningFilter = settings.antiDiningFilter,
+                        nowMs = nowMs
+                    )
+
+                    if (doubleTapDetected && likeCooldownOk && afterScrollGuardOk) {
+                        lastLikeTriggerMs = nowMs
+                        lastTriggerMs = nowMs
+                        lastTriggeredDirection = GestureDirection.DOUBLE_TAP
+                        trail.clear()
+                        resetDoubleTap()
+                        eventCounter += 1
+                        onGestureDetected(
+                            GestureEvent(
+                                id = eventCounter,
+                                direction = GestureDirection.DOUBLE_TAP,
+                                action = ScrollAction.DOUBLE_TAP,
+                                timestampMs = System.currentTimeMillis(),
+                                confidence = 0.90f
+                            )
+                        )
+                    }
+                }
+            } else {
+                resetDoubleTap()
             }
 
             val likeTapPending = firstPulseEndMs > 0L && (nowMs - firstPulseEndMs) <= DOUBLE_TAP_MAX_GAP_MS
@@ -416,26 +425,13 @@ class HandMotionAnalyzer(
                 burstStartY = cy
                 burstPeakEnergy = clusterEnergy
                 burstPeakCell = peakCell
-                burstLastX = cx
-                burstLastY = cy
-                return false
-            }
-
-            // Detect a crisp mid-air valley between two fast back-to-back taps so they don't
-            // accidentally merge into a single long burst when motion blur lingers slightly.
-            val droppedIntoValley = (nowMs - burstStartMs) >= 60L &&
-                burstPeakCell >= peakFloor &&
-                peakCell <= burstPeakCell * 0.42f &&
-                clusterEnergy <= burstPeakEnergy * 0.45f
-
-            if (!droppedIntoValley) {
+            } else {
                 burstPeakEnergy = maxOf(burstPeakEnergy, clusterEnergy)
                 burstPeakCell = maxOf(burstPeakCell, peakCell)
-                burstLastX = cx
-                burstLastY = cy
-                return false
             }
-            // Fall through to finalize the first burst on the valley frame
+            burstLastX = cx
+            burstLastY = cy
+            return false
         }
 
         if (inBurst) {
@@ -449,7 +445,8 @@ class HandMotionAnalyzer(
                     pulseMidX in MOUTH_MIN_X..MOUTH_MAX_X &&
                     pulseMidY in MOUTH_MIN_Y..MOUTH_MAX_Y
                 )
-            val strongEnough = burstPeakEnergy >= energyFloor || burstPeakCell >= peakFloor
+            // Require BOTH strong cluster energy AND strong peak cell to ignore subtle noise
+            val strongEnough = burstPeakEnergy >= energyFloor && burstPeakCell >= peakFloor
             val isCompactPulse = outsideMouthZone &&
                 strongEnough &&
                 durationMs in BURST_MIN_DURATION_MS..BURST_MAX_DURATION_MS &&
@@ -465,8 +462,8 @@ class HandMotionAnalyzer(
                     val drift = hypot(pulseMidX - firstPulseX, pulseMidY - firstPulseY)
                     if (gapMs in DOUBLE_TAP_MIN_GAP_MS..DOUBLE_TAP_MAX_GAP_MS && drift <= DOUBLE_TAP_MAX_DRIFT) {
                         return true
-                    } else if (gapMs > 0L) {
-                        // Treat this crisp pulse as the new tap 1 of 2
+                    } else if (gapMs > DOUBLE_TAP_MAX_GAP_MS || drift > DOUBLE_TAP_MAX_DRIFT) {
+                        // Start fresh from this crisp tap
                         firstPulseEndMs = nowMs
                         firstPulseX = pulseMidX
                         firstPulseY = pulseMidY
@@ -499,7 +496,39 @@ class HandMotionAnalyzer(
         sensNorm: Float,
         inReturnGuard: Boolean
     ): Pair<GestureDirection, Float>? {
-        val start = trail.first()
+        val fullResult = evaluateSegment(
+            startIdx = 0,
+            settings = settings,
+            minDisplacement = minDisplacement,
+            sensNorm = sensNorm,
+            inReturnGuard = inReturnGuard
+        )
+        if (fullResult != null) return fullResult
+
+        // Also check the recent ~280ms sub-window so a crisp upward flick after a brief
+        // hand hesitation still meets the speed requirement immediately.
+        val endTime = trail.last().timeMs
+        val recentStartIdx = trail.indexOfFirst { endTime - it.timeMs <= 280L }
+        if (recentStartIdx > 0 && trail.size - recentStartIdx >= MIN_TRAIL_SAMPLES) {
+            return evaluateSegment(
+                startIdx = recentStartIdx,
+                settings = settings,
+                minDisplacement = minDisplacement,
+                sensNorm = sensNorm,
+                inReturnGuard = inReturnGuard
+            )
+        }
+        return null
+    }
+
+    private fun evaluateSegment(
+        startIdx: Int,
+        settings: GestureSettings,
+        minDisplacement: Float,
+        sensNorm: Float,
+        inReturnGuard: Boolean
+    ): Pair<GestureDirection, Float>? {
+        val start = trail[startIdx]
         val end = trail.last()
         val dx = end.x - start.x
         val dy = end.y - start.y
@@ -507,12 +536,13 @@ class HandMotionAnalyzer(
         val durationSec = ((end.timeMs - start.timeMs).coerceAtLeast(32L)) / 1000f
         val speed = netDist / durationSec
 
-        val minSpeed = 0.62f - sensNorm * 0.24f
+        val minSpeed = 0.54f - sensNorm * 0.20f
         if (netDist < minDisplacement || speed < minSpeed) return null
 
         var pathLength = 0f
         var prevSample: TrailSample? = null
-        for (sample in trail) {
+        for (i in startIdx until trail.size) {
+            val sample = trail[i]
             if (prevSample != null) {
                 pathLength += hypot(sample.x - prevSample.x, sample.y - prevSample.y)
             }
@@ -546,7 +576,7 @@ class HandMotionAnalyzer(
         if (inReturnGuard && lastDir != null && lastDir != GestureDirection.DOUBLE_TAP &&
             candidate == oppositeOf(lastDir)
         ) {
-            if (speed < minSpeed * 1.65f || netDist < minDisplacement * 1.28f) {
+            if (speed < minSpeed * 1.38f || netDist < minDisplacement * 1.18f) {
                 return null
             }
         }
