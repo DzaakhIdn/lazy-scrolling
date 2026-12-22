@@ -90,7 +90,7 @@ fun SettingsScreen(
 
             // Grouped Gesture Direction Card
             item {
-                SettingsGroup(title = "Pola gestur") {
+                SettingsGroup(title = stringResource(R.string.settings_group_pattern)) {
                     Column(
                         modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -107,11 +107,7 @@ fun SettingsScreen(
                                     modifier = Modifier.testTag("axis_${mode.name.lowercase()}")
                                 ) {
                                     Text(
-                                        text = when (mode) {
-                                            GestureAxisMode.VERTICAL -> "Vertikal"
-                                            GestureAxisMode.HORIZONTAL -> "Samping"
-                                            GestureAxisMode.BOTH -> "Semua"
-                                        },
+                                        text = stringResource(mode.shortLabelRes),
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -120,7 +116,7 @@ fun SettingsScreen(
                         }
 
                         Text(
-                            text = settings.axisMode.desc,
+                            text = stringResource(settings.axisMode.descRes),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -130,8 +126,11 @@ fun SettingsScreen(
 
                     ToggleListItem(
                         icon = Icons.Rounded.SwapVert,
-                        title = "Balik arah scroll",
-                        subtitle = if (settings.invertDirection) "Kibas bawah/kanan = scroll ke bawah" else "Kibas atas/kiri = scroll ke bawah",
+                        title = stringResource(R.string.settings_invert_title),
+                        subtitle = stringResource(
+                            if (settings.invertDirection) R.string.settings_invert_on_desc
+                            else R.string.settings_invert_off_desc
+                        ),
                         checked = settings.invertDirection,
                         onCheckedChange = onInvertChange,
                         testTag = "toggle_invert"
@@ -141,7 +140,7 @@ fun SettingsScreen(
 
             // Calibration Sliders
             item {
-                SettingsGroup(title = "Kalibrasi") {
+                SettingsGroup(title = stringResource(R.string.settings_group_calibration)) {
                     Column(
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -151,7 +150,7 @@ fun SettingsScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(
-                                text = "Sensitivitas",
+                                text = stringResource(R.string.settings_sensitivity_title),
                                 style = MaterialTheme.typography.titleMedium
                             )
                             Text(
@@ -180,11 +179,11 @@ fun SettingsScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(
-                                text = "Jeda anti-double",
+                                text = stringResource(R.string.settings_cooldown_title),
                                 style = MaterialTheme.typography.titleMedium
                             )
                             Text(
-                                text = String.format("%.1f dtk", settings.cooldownMs / 1000f),
+                                text = stringResource(R.string.settings_cooldown_fmt, settings.cooldownMs / 1000f),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.primary
                             )
@@ -205,7 +204,7 @@ fun SettingsScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
-                            text = "Jarak scroll",
+                            text = stringResource(R.string.settings_distance_title),
                             style = MaterialTheme.typography.titleMedium
                         )
                         SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
@@ -220,7 +219,7 @@ fun SettingsScreen(
                                     modifier = Modifier.testTag("distance_${distance.name.lowercase()}")
                                 ) {
                                     Text(
-                                        text = distance.label,
+                                        text = stringResource(distance.labelRes),
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -233,11 +232,11 @@ fun SettingsScreen(
 
             // Dining filter & feedback
             item {
-                SettingsGroup(title = "Preferensi") {
+                SettingsGroup(title = stringResource(R.string.settings_group_preferences)) {
                     ToggleListItem(
                         icon = Icons.Rounded.Restaurant,
-                        title = "Filter anti-makan",
-                        subtitle = "Abaikan gerakan kecil di tengah bawah kamera",
+                        title = stringResource(R.string.settings_anti_dining_title),
+                        subtitle = stringResource(R.string.settings_anti_dining_desc),
                         checked = settings.antiDiningFilter,
                         onCheckedChange = onAntiDiningChange,
                         testTag = "toggle_anti_dining"
@@ -245,8 +244,8 @@ fun SettingsScreen(
                     SettingsDivider()
                     ToggleListItem(
                         icon = Icons.Rounded.SwapVert,
-                        title = "Cegah balik arah",
-                        subtitle = "Abaikan gerakan pelan saat tangan turun kembali ke posisi semula",
+                        title = stringResource(R.string.settings_anti_bounce_title),
+                        subtitle = stringResource(R.string.settings_anti_bounce_desc),
                         checked = settings.antiBounceGuard,
                         onCheckedChange = onAntiBounceChange,
                         testTag = "toggle_anti_bounce"
@@ -254,8 +253,8 @@ fun SettingsScreen(
                     SettingsDivider()
                     ToggleListItem(
                         icon = Icons.Rounded.Vibration,
-                        title = "Getar halus",
-                        subtitle = "Umpan balik singkat saat scroll berhasil",
+                        title = stringResource(R.string.settings_haptic_title),
+                        subtitle = stringResource(R.string.settings_haptic_desc),
                         checked = settings.hapticFeedback,
                         onCheckedChange = onHapticChange,
                         testTag = "toggle_haptic"
@@ -263,8 +262,8 @@ fun SettingsScreen(
                     SettingsDivider()
                     ToggleListItem(
                         icon = Icons.Rounded.VolumeUp,
-                        title = "Bunyi klik lembut",
-                        subtitle = "Nada pendek konfirmasi gestur",
+                        title = stringResource(R.string.settings_sound_title),
+                        subtitle = stringResource(R.string.settings_sound_desc),
                         checked = settings.soundFeedback,
                         onCheckedChange = onSoundChange,
                         testTag = "toggle_sound"
@@ -274,7 +273,7 @@ fun SettingsScreen(
 
             // Data & Privacy
             item {
-                SettingsGroup(title = "Data & privasi") {
+                SettingsGroup(title = stringResource(R.string.settings_group_data)) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -284,11 +283,11 @@ fun SettingsScreen(
                     ) {
                         Column {
                             Text(
-                                text = "Statistik scroll",
+                                text = stringResource(R.string.settings_stats_title),
                                 style = MaterialTheme.typography.titleMedium
                             )
                             Text(
-                                text = "${settings.totalScrollCount} kali tercatat",
+                                text = stringResource(R.string.settings_stats_fmt, settings.totalScrollCount),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -303,7 +302,7 @@ fun SettingsScreen(
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(Modifier.size(6.dp))
-                            Text("Reset")
+                            Text(stringResource(R.string.settings_reset))
                         }
                     }
                     SettingsDivider()

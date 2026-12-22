@@ -1,78 +1,177 @@
 <resources>
     <string name="app_name">GeserAja</string>
-    <string name="accessibility_service_label">GeserAja Scroll Bebas Sentuh</string>
-    <string name="accessibility_service_description">Menjalankan scroll otomatis di layar saat kamera depan mendeteksi kibasan tangan. Semua proses berjalan lokal di perangkat tanpa merekam video.</string>
+    <string name="accessibility_service_label">GeserAja Hands-Free Scroll</string>
+    <string name="accessibility_service_description">Performs automatic screen scrolling when the front camera detects a hand wave. Everything runs locally on your device with no video recorded.</string>
 
     <!-- Navigation -->
-    <string name="nav_home">Beranda</string>
-    <string name="nav_lab">Uji Coba</string>
-    <string name="nav_settings">Atur</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_lab">Try Lab</string>
+    <string name="nav_settings">Settings</string>
 
     <!-- Notification -->
-    <string name="notif_channel_name">Layanan Gestur GeserAja</string>
-    <string name="notif_channel_desc">Menampilkan status aktif pemindai gestur tangan saat Anda membuka aplikasi lain.</string>
-    <string name="notif_title_active">Mode Bebas Sentuh Aktif</string>
-    <string name="notif_title_paused">Mode Bebas Sentuh Dijeda</string>
-    <string name="notif_text_active">Kibas tangan di depan kamera untuk scroll layar.</string>
-    <string name="notif_text_paused">Ketuk Lanjut untuk kembali memindai gestur tangan.</string>
-    <string name="notif_action_pause">Jeda</string>
-    <string name="notif_action_resume">Lanjut</string>
-    <string name="notif_action_stop">Hentikan</string>
+    <string name="notif_channel_name">GeserAja Gesture Service</string>
+    <string name="notif_channel_desc">Shows active status of hand gesture scanning while using other apps.</string>
+    <string name="notif_title_active">Hands-Free Mode Active</string>
+    <string name="notif_title_paused">Hands-Free Mode Paused</string>
+    <string name="notif_text_active">Wave your hand in front of the camera to scroll.</string>
+    <string name="notif_text_paused">Tap Resume to continue scanning hand gestures.</string>
+    <string name="notif_action_pause">Pause</string>
+    <string name="notif_action_resume">Resume</string>
+    <string name="notif_action_stop">Stop</string>
+
+    <!-- Models -->
+    <string name="axis_vertical">Up / Down</string>
+    <string name="axis_vertical_desc">Wave vertically as if swiping the screen</string>
+    <string name="axis_vertical_short">Vertical</string>
+    <string name="axis_horizontal">Left / Right</string>
+    <string name="axis_horizontal_desc">Great when eating with utensils near your face</string>
+    <string name="axis_horizontal_short">Sideways</string>
+    <string name="axis_both">All Directions</string>
+    <string name="axis_both_desc">Detects both vertical and horizontal waves</string>
+    <string name="axis_both_short">All</string>
+
+    <string name="dist_short">Short</string>
+    <string name="dist_medium">Standard</string>
+    <string name="dist_long">Full</string>
+
+    <string name="preset_dining">Dining mode</string>
+    <string name="preset_reels">Reels &amp; TikTok</string>
+    <string name="preset_reading">Reading</string>
+    <string name="preset_custom">Custom</string>
+
+    <string name="gesture_up">Wave up</string>
+    <string name="gesture_down">Wave down</string>
+    <string name="gesture_left">Wave left</string>
+    <string name="gesture_right">Wave right</string>
+    <string name="gesture_word_up">Up</string>
+    <string name="gesture_word_down">Down</string>
+    <string name="gesture_word_left">Left</string>
+    <string name="gesture_word_right">Right</string>
+
+    <string name="action_scroll_down">Scroll down</string>
+    <string name="action_scroll_up">Scroll up</string>
 
     <!-- Home -->
-    <string name="home_subtitle">Scroll tanpa sentuh layar</string>
-    <string name="status_active">Aktif</string>
-    <string name="status_paused">Dijeda</string>
-    <string name="status_ready">Siap</string>
-    <string name="status_setup_needed">Perlu Izin</string>
-    <string name="btn_start_service">Mulai</string>
-    <string name="btn_stop_service">Hentikan</string>
-    <string name="btn_pause_service">Jeda</string>
-    <string name="btn_resume_service">Lanjut</string>
-    <string name="hero_caption">Kibas tangan di depan kamera untuk menggulir layar saat makan.</string>
+    <string name="home_subtitle">Scroll without touching the screen</string>
+    <string name="status_active">Active</string>
+    <string name="status_paused">Paused</string>
+    <string name="status_ready">Ready</string>
+    <string name="status_setup_needed">Setup needed</string>
+    <string name="scanner_active_title">Scanner active</string>
+    <string name="scanner_paused_title">Scanner paused</string>
+    <string name="scanner_ready_title">Ready to use</string>
+    <string name="scanner_motion_detected">motion detected</string>
+    <string name="scanner_waiting">waiting for wave</string>
+    <string name="scanner_active_fmt">%1$s mode • %2$s</string>
+    <string name="btn_start_service">Start</string>
+    <string name="btn_stop_service">Stop</string>
+    <string name="btn_pause_service">Pause</string>
+    <string name="btn_resume_service">Resume</string>
+    <string name="btn_allow_camera">Allow camera</string>
+    <string name="btn_enable_a11y">Enable accessibility</string>
+    <string name="hero_caption">Wave your hand near the front camera to scroll while you eat.</string>
 
     <!-- Permissions -->
-    <string name="perm_section_title">Izin perangkat</string>
-    <string name="perm_camera_title">Kamera depan</string>
-    <string name="perm_camera_desc">Membaca gerakan tangan secara lokal</string>
-    <string name="perm_a11y_title">Aksesibilitas</string>
-    <string name="perm_a11y_desc">Menjalankan scroll di aplikasi lain</string>
-    <string name="perm_notif_title">Notifikasi</string>
-    <string name="perm_notif_desc">Tombol jeda &amp; hentikan cepat</string>
-    <string name="perm_granted">Aktif</string>
-    <string name="perm_action_enable">Atur</string>
-    <string name="perm_dialog_a11y_title">Cara mengaktifkan Aksesibilitas</string>
-    <string name="perm_dialog_a11y_body">Karena aplikasi dipasang dari file APK (bukan Play Store), Android / Samsung mengunci izin Aksesibilitas secara otomatis.\n\n1. Buka Aksesibilitas lalu ketuk GeserAja sekali (jika muncul \"App was denied access\", tutup).\n2. Buka Info Aplikasi → ketuk ikon ⋮ (kanan atas) → pilih \"Izinkan pengaturan terbatas\" / \"Allow restricted settings\".\n3. Kembali ke Aksesibilitas dan aktifkan GeserAja.</string>
-    <string name="perm_dialog_open_settings">Buka Aksesibilitas</string>
-    <string name="perm_dialog_open_app_info">Buka Info Aplikasi</string>
-    <string name="perm_dialog_cancel">Tutup</string>
+    <string name="perm_section_title">Device permissions</string>
+    <string name="perm_camera_title">Front camera</string>
+    <string name="perm_camera_desc">Reads hand motion locally on device</string>
+    <string name="perm_a11y_title">Accessibility</string>
+    <string name="perm_a11y_desc">Performs scrolling in other apps</string>
+    <string name="perm_notif_title">Notifications</string>
+    <string name="perm_notif_desc">Quick pause and stop controls</string>
+    <string name="perm_granted">Active</string>
+    <string name="perm_action_enable">Set up</string>
+    <string name="perm_dialog_a11y_title">How to enable Accessibility</string>
+    <string name="perm_dialog_a11y_body">Because this app was installed from an APK (not the Play Store), Android / Samsung locks Accessibility automatically.\n\n1. Open Accessibility and tap GeserAja once (if \"App was denied access\" appears, close it).\n2. Open App Info → tap ⋮ (top right) → select \"Allow restricted settings\".\n3. Return to Accessibility and turn GeserAja on.</string>
+    <string name="perm_dialog_open_settings">Open Accessibility</string>
+    <string name="perm_dialog_open_app_info">Open App Info</string>
+    <string name="perm_dialog_cancel">Close</string>
 
     <!-- Restricted settings banner -->
-    <string name="restricted_title">Muncul \"App was denied access\"?</string>
-    <string name="restricted_desc">Khusus APK di Android 13+/Samsung, buka menu ⋮ di Info Aplikasi untuk mengizinkan pengaturan terbatas.</string>
-    <string name="restricted_btn_app_info">Info Aplikasi</string>
-    <string name="restricted_btn_accessibility">Aksesibilitas</string>
+    <string name="restricted_title">Seeing \"App was denied access\"?</string>
+    <string name="restricted_desc">For sideloaded APKs on Android 13+/Samsung, open ⋮ inside App Info to allow restricted settings.</string>
+    <string name="restricted_btn_app_info">App Info</string>
+    <string name="restricted_btn_accessibility">Accessibility</string>
 
     <!-- Metrics & Presets -->
-    <string name="metric_total_scrolls">Total scroll</string>
-    <string name="metric_last_gesture">Gestur terakhir</string>
-    <string name="preset_section_title">Preset cepat</string>
-    <string name="preset_dining">Mode makan</string>
-    <string name="preset_reels">Reels &amp; TikTok</string>
-    <string name="preset_reading">Baca artikel</string>
+    <string name="metric_total_scrolls">Total scrolls</string>
+    <string name="metric_last_gesture">Last gesture</string>
+    <string name="preset_section_title">Quick presets</string>
+    <string name="shortcut_lab_title">Try it live</string>
+    <string name="shortcut_lab_desc">Test hand waves on the sample feed without Accessibility</string>
 
     <!-- Lab -->
-    <string name="lab_title">Uji Coba</string>
-    <string name="lab_subtitle">Coba kibasan tangan di bawah kamera depan</string>
-    <string name="lab_mode_article">Artikel</string>
-    <string name="lab_mode_video">Kartu penuh</string>
-    <string name="lab_camera_off">Aktifkan kamera untuk mencoba gestur tangan secara langsung.</string>
-    <string name="lab_turn_on_camera">Izinkan kamera</string>
-    <string name="lab_test_scroll_up">Tes atas</string>
-    <string name="lab_test_scroll_down">Tes bawah</string>
+    <string name="lab_title">Try Lab</string>
+    <string name="lab_subtitle">Wave your hand in front of the camera below</string>
+    <string name="lab_mode_article">Articles</string>
+    <string name="lab_mode_video">Full cards</string>
+    <string name="lab_camera_off">Allow camera access to try live hand gestures.</string>
+    <string name="lab_camera_off_title">Camera off</string>
+    <string name="lab_motion_detected">Motion detected</string>
+    <string name="lab_ready_scan">Ready to scan</string>
+    <string name="lab_pattern_fmt">Pattern: %1$s</string>
+    <string name="lab_bg_active">Background active</string>
+    <string name="lab_turn_on_camera">Allow camera</string>
+    <string name="lab_test_scroll_up">Test up</string>
+    <string name="lab_test_scroll_down">Test down</string>
+    <string name="lab_btn_up">Up</string>
+    <string name="lab_btn_down">Down</string>
 
     <!-- Settings -->
-    <string name="settings_title">Pengaturan</string>
-    <string name="settings_subtitle">Atur pola gestur dan kenyamanan scroll</string>
-    <string name="settings_privacy_badge">Diproses 100% lokal di perangkat • Tanpa server</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_subtitle">Tune gesture patterns and scrolling comfort</string>
+    <string name="settings_group_pattern">Gesture pattern</string>
+    <string name="settings_invert_title">Invert scroll direction</string>
+    <string name="settings_invert_on_desc">Wave down/right = scroll down</string>
+    <string name="settings_invert_off_desc">Wave up/left = scroll down</string>
+    <string name="settings_group_calibration">Calibration</string>
+    <string name="settings_sensitivity_title">Sensitivity</string>
+    <string name="settings_cooldown_title">Anti-double delay</string>
+    <string name="settings_cooldown_fmt">%.1f s</string>
+    <string name="settings_distance_title">Scroll distance</string>
+    <string name="settings_group_preferences">Preferences</string>
+    <string name="settings_anti_dining_title">Anti-dining filter</string>
+    <string name="settings_anti_dining_desc">Ignore small motion in the lower-center zone</string>
+    <string name="settings_anti_bounce_title">Prevent bounce-back</string>
+    <string name="settings_anti_bounce_desc">Ignore slow motion when lowering your hand back down</string>
+    <string name="settings_haptic_title">Soft vibration</string>
+    <string name="settings_haptic_desc">Short haptic pulse when a scroll triggers</string>
+    <string name="settings_sound_title">Soft click sound</string>
+    <string name="settings_sound_desc">Brief tone to confirm each detected gesture</string>
+    <string name="settings_group_data">Data &amp; privacy</string>
+    <string name="settings_stats_title">Scroll stats</string>
+    <string name="settings_stats_fmt">%1$d scrolls recorded</string>
+    <string name="settings_reset">Reset</string>
+    <string name="settings_privacy_badge">Processed 100% locally on device • No server</string>
+
+    <!-- Demo Feed -->
+    <string name="feed_1_title">15-Minute Savory Ramen</string>
+    <string name="feed_1_cat">Dinner</string>
+    <string name="feed_1_time">3 min read</string>
+    <string name="feed_1_summary">Warm miso-sesame broth with a jammy egg — ideal while eating hands-free and scrolling smoothly.</string>
+
+    <string name="feed_2_title">Smoky Kampung Fried Rice</string>
+    <string name="feed_2_cat">Local Favorite</string>
+    <string name="feed_2_time">4 min read</string>
+    <string name="feed_2_summary">Fragrant fried shallots and toasted spice paste topped with a sunny-side-up egg and crispy crackers.</string>
+
+    <string name="feed_3_title">Iced Palm Sugar Latte</string>
+    <string name="feed_3_cat">Chill Drink</string>
+    <string name="feed_3_time">2 min read</string>
+    <string name="feed_3_summary">Bold espresso swirled into creamy milk and caramelized palm sugar syrup without waiting in line.</string>
+
+    <string name="feed_4_title">Best Phone Angle While Eating</string>
+    <string name="feed_4_cat">Gesture Guide</string>
+    <string name="feed_4_time">2 min read</string>
+    <string name="feed_4_summary">Tilt your phone 15–25° beside your bowl so the front camera cleanly reads sideways hand waves.</string>
+
+    <string name="feed_5_title">Spicy Garlic Oil Ramen</string>
+    <string name="feed_5_cat">Quick Twist</string>
+    <string name="feed_5_time">3 min read</string>
+    <string name="feed_5_summary">Top with homemade chili oil and sliced scallions for a cozy spicy kick on rainy evenings.</string>
+
+    <string name="feed_6_title">Sambal Matah Fried Rice</string>
+    <string name="feed_6_cat">Balinese Fusion</string>
+    <string name="feed_6_time">4 min read</string>
+    <string name="feed_6_summary">Savory fried rice paired with fresh lemongrass, kaffir lime leaf, shallots, and bright lime juice.</string>
 </resources>

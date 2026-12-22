@@ -1,34 +1,45 @@
 package com.example.data
 
-enum class GestureAxisMode(val label: String, val desc: String) {
-    VERTICAL("Atas / Bawah", "Kibas vertikal seperti menyapu layar"),
-    HORIZONTAL("Kiri / Kanan", "Cocok saat sendok berada di depan wajah"),
-    BOTH("Semua Arah", "Deteksi vertikal & horizontal sekaligus")
+import androidx.annotation.StringRes
+import com.example.R
+
+enum class GestureAxisMode(
+    @StringRes val labelRes: Int,
+    @StringRes val shortLabelRes: Int,
+    @StringRes val descRes: Int
+) {
+    VERTICAL(R.string.axis_vertical, R.string.axis_vertical_short, R.string.axis_vertical_desc),
+    HORIZONTAL(R.string.axis_horizontal, R.string.axis_horizontal_short, R.string.axis_horizontal_desc),
+    BOTH(R.string.axis_both, R.string.axis_both_short, R.string.axis_both_desc)
 }
 
-enum class ScrollDistance(val label: String, val screenFraction: Float) {
-    SHORT("Pendek", 0.34f),
-    MEDIUM("Standar", 0.56f),
-    LONG("Penuh", 0.78f)
+enum class ScrollDistance(@StringRes val labelRes: Int, val screenFraction: Float) {
+    SHORT(R.string.dist_short, 0.34f),
+    MEDIUM(R.string.dist_medium, 0.56f),
+    LONG(R.string.dist_long, 0.78f)
 }
 
-enum class GesturePreset(val label: String) {
-    DINING("Mode Makan"),
-    REELS("Reels & TikTok"),
-    READING("Baca Artikel"),
-    CUSTOM("Kustom")
+enum class GesturePreset(@StringRes val labelRes: Int) {
+    DINING(R.string.preset_dining),
+    REELS(R.string.preset_reels),
+    READING(R.string.preset_reading),
+    CUSTOM(R.string.preset_custom)
 }
 
-enum class GestureDirection(val label: String, val shortArrow: String) {
-    UP("Kibas Atas", "↑"),
-    DOWN("Kibas Bawah", "↓"),
-    LEFT("Kibas Kiri", "←"),
-    RIGHT("Kibas Kanan", "→")
+enum class GestureDirection(
+    @StringRes val labelRes: Int,
+    @StringRes val shortWordRes: Int,
+    val shortArrow: String
+) {
+    UP(R.string.gesture_up, R.string.gesture_word_up, "↑"),
+    DOWN(R.string.gesture_down, R.string.gesture_word_down, "↓"),
+    LEFT(R.string.gesture_left, R.string.gesture_word_left, "←"),
+    RIGHT(R.string.gesture_right, R.string.gesture_word_right, "→")
 }
 
-enum class ScrollAction(val label: String) {
-    SCROLL_DOWN("Scroll Bawah"),
-    SCROLL_UP("Scroll Atas")
+enum class ScrollAction(@StringRes val labelRes: Int) {
+    SCROLL_DOWN(R.string.action_scroll_down),
+    SCROLL_UP(R.string.action_scroll_up)
 }
 
 data class GestureSettings(

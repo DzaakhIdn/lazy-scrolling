@@ -191,16 +191,21 @@ fun HomeScreen(
                             ) {
                                 Text(
                                     text = when {
-                                        isServiceRunning && !isServicePaused -> "Pemindai aktif"
-                                        isServicePaused -> "Pemindai dijeda"
-                                        else -> "Siap digunakan"
+                                        isServiceRunning && !isServicePaused -> stringResource(R.string.scanner_active_title)
+                                        isServicePaused -> stringResource(R.string.scanner_paused_title)
+                                        else -> stringResource(R.string.scanner_ready_title)
                                     },
                                     style = MaterialTheme.typography.titleLarge,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
                                     text = if (isServiceRunning && !isServicePaused) {
-                                        "Pola ${settings.axisMode.label.lowercase()} • ${if (telemetry.hasMotion) "gerakan terbaca" else "menunggu kibasan"}"
+                                        val modeText = stringResource(settings.axisMode.labelRes)
+                                        val stateText = stringResource(
+                                            if (telemetry.hasMotion) R.string.scanner_motion_detected
+                                            else R.string.scanner_waiting
+                                        )
+                                        stringResource(R.string.scanner_active_fmt, modeText, stateText)
                                     } else {
                                         stringResource(R.string.hero_caption)
                                     },
@@ -246,8 +251,8 @@ fun HomeScreen(
                                 Text(
                                     text = when {
                                         isServiceRunning -> stringResource(R.string.btn_stop_service)
-                                        !permissions.cameraGranted -> "Izinkan kamera"
-                                        !permissions.accessibilityGranted -> "Aktifkan aksesibilitas"
+                                        !permissions.cameraGranted -> stringResource(R.string.btn_allow_camera)
+                                        !permissions.accessibilityGranted -> stringResource(R.string.btn_enable_a11y)
                                         else -> stringResource(R.string.btn_start_service)
                                     },
                                     maxLines = 1,
@@ -265,7 +270,9 @@ fun HomeScreen(
                                 ) {
                                     Icon(
                                         imageVector = if (isServicePaused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
-                                        contentDescription = if (isServicePaused) "Lanjutkan" else "Jeda",
+                                        contentDescription = stringResource(
+                                            if (isServicePaused) R.string.btn_resume_service else R.string.btn_pause_service
+                                        ),
                                         modifier = Modifier.size(20.dp)
                                     )
                                     Spacer(Modifier.width(6.dp))
@@ -490,7 +497,9 @@ fun HomeScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
-                                text = lastEvent?.let { "${it.direction.shortArrow} ${it.direction.label.substringAfter(" ")}" } ?: "–",
+                                text = lastEvent?.let {
+                                    "${it.direction.shortArrow} ${stringResource(it.direction.shortWordRes)}"
+                                } ?: "–",
                                 style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold),
                                 color = MaterialTheme.colorScheme.secondary,
                                 maxLines = 1,
@@ -533,19 +542,19 @@ fun HomeScreen(
                         }
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Uji coba langsung",
+                                text = stringResource(R.string.shortcut_lab_title),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "Tes gestur tangan di feed latihan tanpa izin Aksesibilitas",
+                                text = stringResource(R.string.shortcut_lab_desc),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
-                            contentDescription = "Buka Uji Coba",
+                            contentDescription = stringResource(R.string.nav_lab),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }

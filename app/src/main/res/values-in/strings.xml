@@ -1,0 +1,177 @@
+<resources>
+    <string name="app_name">GeserAja</string>
+    <string name="accessibility_service_label">GeserAja Scroll Bebas Sentuh</string>
+    <string name="accessibility_service_description">Menjalankan scroll otomatis di layar saat kamera depan mendeteksi kibasan tangan. Semua proses berjalan lokal di perangkat tanpa merekam video.</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Beranda</string>
+    <string name="nav_lab">Uji Coba</string>
+    <string name="nav_settings">Atur</string>
+
+    <!-- Notification -->
+    <string name="notif_channel_name">Layanan Gestur GeserAja</string>
+    <string name="notif_channel_desc">Menampilkan status aktif pemindai gestur tangan saat Anda membuka aplikasi lain.</string>
+    <string name="notif_title_active">Mode Bebas Sentuh Aktif</string>
+    <string name="notif_title_paused">Mode Bebas Sentuh Dijeda</string>
+    <string name="notif_text_active">Kibas tangan di depan kamera untuk scroll layar.</string>
+    <string name="notif_text_paused">Ketuk Lanjut untuk kembali memindai gestur tangan.</string>
+    <string name="notif_action_pause">Jeda</string>
+    <string name="notif_action_resume">Lanjut</string>
+    <string name="notif_action_stop">Hentikan</string>
+
+    <!-- Models -->
+    <string name="axis_vertical">Atas / Bawah</string>
+    <string name="axis_vertical_desc">Kibas vertikal seperti menyapu layar</string>
+    <string name="axis_vertical_short">Vertikal</string>
+    <string name="axis_horizontal">Kiri / Kanan</string>
+    <string name="axis_horizontal_desc">Cocok saat sendok berada di depan wajah</string>
+    <string name="axis_horizontal_short">Samping</string>
+    <string name="axis_both">Semua Arah</string>
+    <string name="axis_both_desc">Deteksi vertikal &amp; horizontal sekaligus</string>
+    <string name="axis_both_short">Semua</string>
+
+    <string name="dist_short">Pendek</string>
+    <string name="dist_medium">Standar</string>
+    <string name="dist_long">Penuh</string>
+
+    <string name="preset_dining">Mode makan</string>
+    <string name="preset_reels">Reels &amp; TikTok</string>
+    <string name="preset_reading">Baca artikel</string>
+    <string name="preset_custom">Kustom</string>
+
+    <string name="gesture_up">Kibas atas</string>
+    <string name="gesture_down">Kibas bawah</string>
+    <string name="gesture_left">Kibas kiri</string>
+    <string name="gesture_right">Kibas kanan</string>
+    <string name="gesture_word_up">Atas</string>
+    <string name="gesture_word_down">Bawah</string>
+    <string name="gesture_word_left">Kiri</string>
+    <string name="gesture_word_right">Kanan</string>
+
+    <string name="action_scroll_down">Scroll bawah</string>
+    <string name="action_scroll_up">Scroll atas</string>
+
+    <!-- Home -->
+    <string name="home_subtitle">Scroll tanpa sentuh layar</string>
+    <string name="status_active">Aktif</string>
+    <string name="status_paused">Dijeda</string>
+    <string name="status_ready">Siap</string>
+    <string name="status_setup_needed">Perlu Izin</string>
+    <string name="scanner_active_title">Pemindai aktif</string>
+    <string name="scanner_paused_title">Pemindai dijeda</string>
+    <string name="scanner_ready_title">Siap digunakan</string>
+    <string name="scanner_motion_detected">gerakan terbaca</string>
+    <string name="scanner_waiting">menunggu kibasan</string>
+    <string name="scanner_active_fmt">Pola %1$s • %2$s</string>
+    <string name="btn_start_service">Mulai</string>
+    <string name="btn_stop_service">Hentikan</string>
+    <string name="btn_pause_service">Jeda</string>
+    <string name="btn_resume_service">Lanjut</string>
+    <string name="btn_allow_camera">Izinkan kamera</string>
+    <string name="btn_enable_a11y">Aktifkan aksesibilitas</string>
+    <string name="hero_caption">Kibas tangan di depan kamera untuk menggulir layar saat makan.</string>
+
+    <!-- Permissions -->
+    <string name="perm_section_title">Izin perangkat</string>
+    <string name="perm_camera_title">Kamera depan</string>
+    <string name="perm_camera_desc">Membaca gerakan tangan secara lokal</string>
+    <string name="perm_a11y_title">Aksesibilitas</string>
+    <string name="perm_a11y_desc">Menjalankan scroll di aplikasi lain</string>
+    <string name="perm_notif_title">Notifikasi</string>
+    <string name="perm_notif_desc">Tombol jeda &amp; hentikan cepat</string>
+    <string name="perm_granted">Aktif</string>
+    <string name="perm_action_enable">Atur</string>
+    <string name="perm_dialog_a11y_title">Cara mengaktifkan Aksesibilitas</string>
+    <string name="perm_dialog_a11y_body">Karena aplikasi dipasang dari file APK (bukan Play Store), Android / Samsung mengunci izin Aksesibilitas secara otomatis.\n\n1. Buka Aksesibilitas lalu ketuk GeserAja sekali (jika muncul \"App was denied access\", tutup).\n2. Buka Info Aplikasi → ketuk ikon ⋮ (kanan atas) → pilih \"Izinkan pengaturan terbatas\" / \"Allow restricted settings\".\n3. Kembali ke Aksesibilitas dan aktifkan GeserAja.</string>
+    <string name="perm_dialog_open_settings">Buka Aksesibilitas</string>
+    <string name="perm_dialog_open_app_info">Buka Info Aplikasi</string>
+    <string name="perm_dialog_cancel">Tutup</string>
+
+    <!-- Restricted settings banner -->
+    <string name="restricted_title">Muncul \"App was denied access\"?</string>
+    <string name="restricted_desc">Khusus APK di Android 13+/Samsung, buka menu ⋮ di Info Aplikasi untuk mengizinkan pengaturan terbatas.</string>
+    <string name="restricted_btn_app_info">Info Aplikasi</string>
+    <string name="restricted_btn_accessibility">Aksesibilitas</string>
+
+    <!-- Metrics & Presets -->
+    <string name="metric_total_scrolls">Total scroll</string>
+    <string name="metric_last_gesture">Gestur terakhir</string>
+    <string name="preset_section_title">Preset cepat</string>
+    <string name="shortcut_lab_title">Uji coba langsung</string>
+    <string name="shortcut_lab_desc">Tes gestur tangan di feed latihan tanpa izin Aksesibilitas</string>
+
+    <!-- Lab -->
+    <string name="lab_title">Uji Coba</string>
+    <string name="lab_subtitle">Coba kibasan tangan di bawah kamera depan</string>
+    <string name="lab_mode_article">Artikel</string>
+    <string name="lab_mode_video">Kartu penuh</string>
+    <string name="lab_camera_off">Aktifkan kamera untuk mencoba gestur tangan secara langsung.</string>
+    <string name="lab_camera_off_title">Kamera nonaktif</string>
+    <string name="lab_motion_detected">Gerakan terbaca</string>
+    <string name="lab_ready_scan">Siap memindai</string>
+    <string name="lab_pattern_fmt">Pola: %1$s</string>
+    <string name="lab_bg_active">Latar aktif</string>
+    <string name="lab_turn_on_camera">Izinkan kamera</string>
+    <string name="lab_test_scroll_up">Tes atas</string>
+    <string name="lab_test_scroll_down">Tes bawah</string>
+    <string name="lab_btn_up">Atas</string>
+    <string name="lab_btn_down">Bawah</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Pengaturan</string>
+    <string name="settings_subtitle">Atur pola gestur dan kenyamanan scroll</string>
+    <string name="settings_group_pattern">Pola gestur</string>
+    <string name="settings_invert_title">Balik arah scroll</string>
+    <string name="settings_invert_on_desc">Kibas bawah/kanan = scroll ke bawah</string>
+    <string name="settings_invert_off_desc">Kibas atas/kiri = scroll ke bawah</string>
+    <string name="settings_group_calibration">Kalibrasi</string>
+    <string name="settings_sensitivity_title">Sensitivitas</string>
+    <string name="settings_cooldown_title">Jeda anti-double</string>
+    <string name="settings_cooldown_fmt">%.1f dtk</string>
+    <string name="settings_distance_title">Jarak scroll</string>
+    <string name="settings_group_preferences">Preferensi</string>
+    <string name="settings_anti_dining_title">Filter anti-makan</string>
+    <string name="settings_anti_dining_desc">Abaikan gerakan kecil di tengah bawah kamera</string>
+    <string name="settings_anti_bounce_title">Cegah balik arah</string>
+    <string name="settings_anti_bounce_desc">Abaikan gerakan pelan saat tangan turun kembali ke posisi semula</string>
+    <string name="settings_haptic_title">Getar halus</string>
+    <string name="settings_haptic_desc">Umpan balik singkat saat scroll berhasil</string>
+    <string name="settings_sound_title">Bunyi klik lembut</string>
+    <string name="settings_sound_desc">Nada pendek konfirmasi gestur</string>
+    <string name="settings_group_data">Data &amp; privasi</string>
+    <string name="settings_stats_title">Statistik scroll</string>
+    <string name="settings_stats_fmt">%1$d kali tercatat</string>
+    <string name="settings_reset">Reset</string>
+    <string name="settings_privacy_badge">Diproses 100% lokal di perangkat • Tanpa server</string>
+
+    <!-- Demo Feed -->
+    <string name="feed_1_title">Ramen Kaldu Gurih 15 Menit</string>
+    <string name="feed_1_cat">Makan Malam</string>
+    <string name="feed_1_time">3 mnt baca</string>
+    <string name="feed_1_summary">Kuah miso-wijen hangat dengan telur setengah matang lembut, pas buat nemenin waktu santai sambil tetap scroll tanpa tangan kotor.</string>
+
+    <string name="feed_2_title">Nasi Goreng Kampung Asap</string>
+    <string name="feed_2_cat">Favorit Lokal</string>
+    <string name="feed_2_time">4 mnt baca</string>
+    <string name="feed_2_summary">Aroma bawang merah goreng dan terasi panggang dipadu telur ceplok setengah matang plus kerupuk udang renyah.</string>
+
+    <string name="feed_3_title">Es Kopi Susu Gula Aren</string>
+    <string name="feed_3_cat">Teman Santai</string>
+    <string name="feed_3_time">2 mnt baca</string>
+    <string name="feed_3_summary">Racikan espresso bold dengan susu creamy dan sirup aren karamel wangi ala kedai kopi favorit tanpa perlu antre.</string>
+
+    <string name="feed_4_title">Tips Posisi HP Saat Makan</string>
+    <string name="feed_4_cat">Panduan Gestur</string>
+    <string name="feed_4_time">2 mnt baca</string>
+    <string name="feed_4_summary">Sandarkan HP sedikit miring 15–25° di sebelah mangkuk agar kamera depan menangkap kibasan tangan dari samping dengan akurat.</string>
+
+    <string name="feed_5_title">Ramen Pedas Minyak Bawang</string>
+    <string name="feed_5_cat">Variasi Cepat</string>
+    <string name="feed_5_time">3 mnt baca</string>
+    <string name="feed_5_summary">Tambahkan chili oil rumahan dan daun bawang iris tipis untuk sensasi hangat pedas yang nagih di malam hujan.</string>
+
+    <string name="feed_6_title">Nasi Goreng Sambal Matah</string>
+    <string name="feed_6_cat">Fusion Bali</string>
+    <string name="feed_6_time">4 mnt baca</string>
+    <string name="feed_6_summary">Perpaduan gurih nasi goreng minimalis dengan segarnya serai, daun jeruk, cabai rawit, dan perasan jeruk nipis.</string>
+</resources>

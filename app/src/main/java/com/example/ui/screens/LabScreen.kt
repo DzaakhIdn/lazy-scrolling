@@ -185,7 +185,7 @@ fun LabScreen(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.VideocamOff,
-                                        contentDescription = "Kamera belum aktif",
+                                        contentDescription = stringResource(R.string.lab_camera_off_title),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.size(28.dp)
                                     )
@@ -211,7 +211,7 @@ fun LabScreen(
                                             .padding(6.dp)
                                     ) {
                                         Text(
-                                            text = "Latar aktif",
+                                            text = stringResource(R.string.lab_bg_active),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurface,
                                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
@@ -252,9 +252,9 @@ fun LabScreen(
                             )
                             Text(
                                 text = when {
-                                    !cameraGranted -> "Kamera nonaktif"
-                                    activeTelemetry.hasMotion -> "Gerakan terbaca"
-                                    else -> "Siap memindai"
+                                    !cameraGranted -> stringResource(R.string.lab_camera_off_title)
+                                    activeTelemetry.hasMotion -> stringResource(R.string.lab_motion_detected)
+                                    else -> stringResource(R.string.lab_ready_scan)
                                 },
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onSurface
@@ -263,7 +263,10 @@ fun LabScreen(
 
                         Text(
                             text = if (cameraGranted) {
-                                "Pola: ${settings.axisMode.label}"
+                                stringResource(
+                                    R.string.lab_pattern_fmt,
+                                    stringResource(settings.axisMode.labelRes)
+                                )
                             } else {
                                 stringResource(R.string.lab_camera_off)
                             },
@@ -300,7 +303,7 @@ fun LabScreen(
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Spacer(Modifier.width(4.dp))
-                                    Text("Atas")
+                                    Text(stringResource(R.string.lab_btn_up))
                                 }
                                 FilledTonalButton(
                                     onClick = {
@@ -318,7 +321,7 @@ fun LabScreen(
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Spacer(Modifier.width(4.dp))
-                                    Text("Bawah")
+                                    Text(stringResource(R.string.lab_btn_down))
                                 }
                             }
                         }
@@ -401,7 +404,7 @@ fun LabScreen(
                             shadowElevation = 4.dp
                         ) {
                             Text(
-                                text = "${ev.direction.shortArrow} ${ev.direction.label} • ${ev.action.label}",
+                                text = "${ev.direction.shortArrow} ${stringResource(ev.direction.labelRes)} • ${stringResource(ev.action.labelRes)}",
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.inverseOnSurface,
                                 modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp)
@@ -424,7 +427,7 @@ private fun ArticleFeedCard(item: DiningFeedItem) {
         Column {
             Image(
                 painter = painterResource(id = item.imageRes),
-                contentDescription = item.title,
+                contentDescription = stringResource(item.titleRes),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -440,7 +443,7 @@ private fun ArticleFeedCard(item: DiningFeedItem) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = item.category,
+                        text = stringResource(item.categoryRes),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary
                     )
@@ -455,19 +458,19 @@ private fun ArticleFeedCard(item: DiningFeedItem) {
                             modifier = Modifier.size(14.dp)
                         )
                         Text(
-                            text = item.readTime,
+                            text = stringResource(item.readTimeRes),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
                 Text(
-                    text = item.title,
+                    text = stringResource(item.titleRes),
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = item.summary,
+                    text = stringResource(item.summaryRes),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -481,7 +484,7 @@ private fun FullCardFeedSlide(item: DiningFeedItem, index: Int, total: Int) {
     Box(modifier = Modifier.fillMaxSize()) {
         Image(
             painter = painterResource(id = item.imageRes),
-            contentDescription = item.title,
+            contentDescription = stringResource(item.titleRes),
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize()
         )
@@ -519,19 +522,19 @@ private fun FullCardFeedSlide(item: DiningFeedItem, index: Int, total: Int) {
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Text(
-                text = item.category,
+                text = stringResource(item.categoryRes),
                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                 color = Color.White.copy(alpha = 0.9f)
             )
             Text(
-                text = item.title,
+                text = stringResource(item.titleRes),
                 style = MaterialTheme.typography.headlineLarge,
                 color = Color.White,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                text = item.summary,
+                text = stringResource(item.summaryRes),
                 style = MaterialTheme.typography.bodyMedium,
                 color = Color.White.copy(alpha = 0.88f),
                 maxLines = 3,
