@@ -2,6 +2,7 @@ package com.example
 
 import android.Manifest
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -82,7 +83,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            GeserAjaTheme(darkTheme = true) {
+            GeserAjaTheme {
                 GeserAjaApp()
             }
         }
@@ -114,7 +115,6 @@ private fun GeserAjaApp(viewModel: GestureViewModel = viewModel()) {
         viewModel.refreshPermissions()
     }
 
-    // Re-check camera, accessibility & notification status whenever user returns from Settings
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
@@ -127,6 +127,14 @@ private fun GeserAjaApp(viewModel: GestureViewModel = viewModel()) {
 
     val openAccessibilitySettings = {
         val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(intent)
+    }
+
+    val openAppInfoSettings = {
+        val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+            data = Uri.fromParts("package", context.packageName, null)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         context.startActivity(intent)
@@ -159,7 +167,7 @@ private fun GeserAjaApp(viewModel: GestureViewModel = viewModel()) {
             bottomBar = {
                 if (!useNavRail) {
                     NavigationBar(
-                        containerColor = MaterialTheme.colorScheme.surface,
+                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
                         windowInsets = WindowInsets.navigationBars
                     ) {
                         TopDestinations.forEach { dest ->
@@ -188,7 +196,7 @@ private fun GeserAjaApp(viewModel: GestureViewModel = viewModel()) {
             ) {
                 if (useNavRail) {
                     NavigationRail(
-                        containerColor = MaterialTheme.colorScheme.surface,
+                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
                         modifier = Modifier.fillMaxHeight()
                     ) {
                         TopDestinations.forEach { dest ->
@@ -231,6 +239,7 @@ private fun GeserAjaApp(viewModel: GestureViewModel = viewModel()) {
                                 cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
                             },
                             onOpenAccessibilitySettings = openAccessibilitySettings,
+                            onOpenAppInfoSettings = openAppInfoSettings,
                             onRequestNotificationPermission = requestNotifications,
                             onApplyPreset = viewModel::applyPreset,
                             onNavigateToLab = { navigateToTopLevel(ROUTE_LAB) }

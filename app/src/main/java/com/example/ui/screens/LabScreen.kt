@@ -36,11 +36,9 @@ import androidx.compose.material.icons.rounded.VideocamOff
 import androidx.compose.material.icons.rounded.ViewAgenda
 import androidx.compose.material.icons.rounded.ViewCarousel
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -118,17 +116,12 @@ fun LabScreen(
     fun triggerBanner(event: GestureEvent) {
         bannerEvent = event
         bannerVisible = true
-        coroutineScope.launch {
-            performFeedScroll(event.action)
-        }
+        coroutineScope.launch { performFeedScroll(event.action) }
     }
 
-    // Listen to background service gesture events when foreground service owns the camera
     LaunchedEffect(isServiceRunning) {
         if (isServiceRunning) {
-            serviceGestureEvents.collect { event ->
-                triggerBanner(event)
-            }
+            serviceGestureEvents.collect { event -> triggerBanner(event) }
         }
     }
 
@@ -147,11 +140,10 @@ fun LabScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .widthIn(max = 640.dp)
-                .padding(horizontal = 20.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(horizontal = 20.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // Header + mode toggle
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     text = stringResource(R.string.lab_title),
                     style = MaterialTheme.typography.headlineLarge,
@@ -164,11 +156,11 @@ fun LabScreen(
                 )
             }
 
-            // Live Camera Radar Preview Panel
-            Card(
+            // Minimal camera preview card
+            Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                color = MaterialTheme.colorScheme.surfaceContainerLow
             ) {
                 Row(
                     modifier = Modifier
@@ -179,23 +171,23 @@ fun LabScreen(
                 ) {
                     Box(
                         modifier = Modifier
-                            .width(126.dp)
-                            .height(146.dp)
+                            .width(108.dp)
+                            .height(128.dp)
                     ) {
                         when {
                             !cameraGranted -> {
                                 Box(
                                     modifier = Modifier
                                         .fillMaxSize()
-                                        .clip(RoundedCornerShape(18.dp))
-                                        .background(MaterialTheme.colorScheme.surfaceVariant),
+                                        .clip(RoundedCornerShape(16.dp))
+                                        .background(MaterialTheme.colorScheme.surfaceContainerHigh),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.VideocamOff,
                                         contentDescription = "Kamera belum aktif",
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.size(32.dp)
+                                        modifier = Modifier.size(28.dp)
                                     )
                                 }
                             }
@@ -203,8 +195,8 @@ fun LabScreen(
                                 Box(
                                     modifier = Modifier
                                         .fillMaxSize()
-                                        .clip(RoundedCornerShape(18.dp))
-                                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                                        .clip(RoundedCornerShape(16.dp))
+                                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                                 ) {
                                     MotionRadarOverlay(
                                         telemetry = activeTelemetry,
@@ -213,15 +205,15 @@ fun LabScreen(
                                     )
                                     Surface(
                                         shape = RoundedCornerShape(8.dp),
-                                        color = Color.Black.copy(alpha = 0.6f),
+                                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
                                         modifier = Modifier
                                             .align(Alignment.BottomCenter)
                                             .padding(6.dp)
                                     ) {
                                         Text(
-                                            text = "Mode Latar",
+                                            text = "Latar aktif",
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.secondary,
+                                            color = MaterialTheme.colorScheme.onSurface,
                                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                         )
                                     }
@@ -255,33 +247,29 @@ fun LabScreen(
                             Icon(
                                 imageVector = Icons.Rounded.Videocam,
                                 contentDescription = null,
-                                tint = if (cameraGranted) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.tertiary,
+                                tint = if (cameraGranted) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(18.dp)
                             )
                             Text(
                                 text = when {
-                                    !cameraGranted -> "Kamera Nonaktif"
-                                    activeTelemetry.hasMotion -> "Gerakan Terbaca"
-                                    else -> "Siaga Memindai"
+                                    !cameraGranted -> "Kamera nonaktif"
+                                    activeTelemetry.hasMotion -> "Gerakan terbaca"
+                                    else -> "Siap memindai"
                                 },
                                 style = MaterialTheme.typography.titleMedium,
-                                color = if (activeTelemetry.hasMotion) {
-                                    MaterialTheme.colorScheme.secondary
-                                } else {
-                                    MaterialTheme.colorScheme.onSurface
-                                }
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         }
 
                         Text(
                             text = if (cameraGranted) {
-                                "Pola: ${settings.axisMode.label}\nKotak kuning = zona aman wajah (Anti-Makan)."
+                                "Pola: ${settings.axisMode.label}"
                             } else {
                                 stringResource(R.string.lab_camera_off)
                             },
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 3
+                            maxLines = 2
                         )
 
                         if (!cameraGranted) {
@@ -290,21 +278,21 @@ fun LabScreen(
                                 modifier = Modifier
                                     .height(48.dp)
                                     .testTag("lab_enable_camera_button"),
-                                shape = RoundedCornerShape(14.dp)
+                                shape = RoundedCornerShape(50)
                             ) {
                                 Text(stringResource(R.string.lab_turn_on_camera))
                             }
                         } else {
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                OutlinedButton(
+                                FilledTonalButton(
                                     onClick = {
                                         coroutineScope.launch { performFeedScroll(ScrollAction.SCROLL_UP) }
                                     },
-                                    contentPadding = PaddingValues(horizontal = 10.dp),
+                                    contentPadding = PaddingValues(horizontal = 12.dp),
                                     modifier = Modifier
                                         .height(48.dp)
                                         .testTag("lab_test_up_button"),
-                                    shape = RoundedCornerShape(12.dp)
+                                    shape = RoundedCornerShape(50)
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.ArrowUpward,
@@ -312,17 +300,17 @@ fun LabScreen(
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Spacer(Modifier.width(4.dp))
-                                    Text("Atas", style = MaterialTheme.typography.labelMedium)
+                                    Text("Atas")
                                 }
-                                OutlinedButton(
+                                FilledTonalButton(
                                     onClick = {
                                         coroutineScope.launch { performFeedScroll(ScrollAction.SCROLL_DOWN) }
                                     },
-                                    contentPadding = PaddingValues(horizontal = 10.dp),
+                                    contentPadding = PaddingValues(horizontal = 12.dp),
                                     modifier = Modifier
                                         .height(48.dp)
                                         .testTag("lab_test_down_button"),
-                                    shape = RoundedCornerShape(12.dp)
+                                    shape = RoundedCornerShape(50)
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.ArrowDownward,
@@ -330,7 +318,7 @@ fun LabScreen(
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Spacer(Modifier.width(4.dp))
-                                    Text("Bawah", style = MaterialTheme.typography.labelMedium)
+                                    Text("Bawah")
                                 }
                             }
                         }
@@ -338,13 +326,18 @@ fun LabScreen(
                 }
             }
 
-            // Article vs Full-Card Reel switcher
             SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                 SegmentedButton(
                     selected = !isVideoCardMode,
                     onClick = { isVideoCardMode = false },
                     shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-                    icon = { Icon(Icons.Rounded.ViewAgenda, contentDescription = null, modifier = Modifier.size(18.dp)) },
+                    icon = {
+                        Icon(
+                            Icons.Rounded.ViewAgenda,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    },
                     modifier = Modifier.testTag("lab_mode_article")
                 ) {
                     Text(stringResource(R.string.lab_mode_article))
@@ -353,15 +346,24 @@ fun LabScreen(
                     selected = isVideoCardMode,
                     onClick = { isVideoCardMode = true },
                     shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
-                    icon = { Icon(Icons.Rounded.ViewCarousel, contentDescription = null, modifier = Modifier.size(18.dp)) },
+                    icon = {
+                        Icon(
+                            Icons.Rounded.ViewCarousel,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    },
                     modifier = Modifier.testTag("lab_mode_video")
                 ) {
                     Text(stringResource(R.string.lab_mode_video))
                 }
             }
 
-            // Scrollable Test Feed
-            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+            ) {
                 if (isVideoCardMode) {
                     VerticalPager(
                         state = pagerState,
@@ -374,8 +376,8 @@ fun LabScreen(
                 } else {
                     LazyColumn(
                         state = listState,
-                        verticalArrangement = Arrangement.spacedBy(14.dp),
-                        contentPadding = PaddingValues(bottom = 24.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        contentPadding = PaddingValues(bottom = 20.dp),
                         modifier = Modifier.fillMaxSize()
                     ) {
                         items(items, key = { it.id }) { item ->
@@ -384,7 +386,6 @@ fun LabScreen(
                     }
                 }
 
-                // Floating Gesture Feedback Pill
                 this@Column.AnimatedVisibility(
                     visible = bannerVisible && bannerEvent != null,
                     enter = fadeIn() + slideInVertically { -it / 2 },
@@ -396,13 +397,13 @@ fun LabScreen(
                     bannerEvent?.let { ev ->
                         Surface(
                             shape = RoundedCornerShape(50),
-                            color = MaterialTheme.colorScheme.secondary,
-                            shadowElevation = 6.dp
+                            color = MaterialTheme.colorScheme.inverseSurface,
+                            shadowElevation = 4.dp
                         ) {
                             Text(
                                 text = "${ev.direction.shortArrow} ${ev.direction.label} • ${ev.action.label}",
                                 style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onSecondary,
+                                color = MaterialTheme.colorScheme.inverseOnSurface,
                                 modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp)
                             )
                         }
@@ -415,77 +416,61 @@ fun LabScreen(
 
 @Composable
 private fun ArticleFeedCard(item: DiningFeedItem) {
-    Card(
+    Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        shape = RoundedCornerShape(22.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow
     ) {
         Column {
-            Box(
+            Image(
+                painter = painterResource(id = item.imageRes),
+                contentDescription = item.title,
+                contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(176.dp)
+                    .height(164.dp)
+            )
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Image(
-                    painter = painterResource(id = item.imageRes),
-                    contentDescription = item.title,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
-                )
-                Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = Color.Black.copy(alpha = 0.62f),
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .padding(12.dp)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         text = item.category,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.tertiary,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary
                     )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Schedule,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Text(
+                            text = item.readTime,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
-            }
-            Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
                 Text(
                     text = item.title,
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Schedule,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(14.dp)
-                    )
-                    Text(
-                        text = item.readTime,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
                 Text(
                     text = item.summary,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    item.steps.forEachIndexed { idx, step ->
-                        Text(
-                            text = "${idx + 1}. $step",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.9f)
-                        )
-                    }
-                }
             }
         }
     }
@@ -506,16 +491,16 @@ private fun FullCardFeedSlide(item: DiningFeedItem, index: Int, total: Int) {
                 .background(
                     Brush.verticalGradient(
                         colors = listOf(
-                            Color.Black.copy(alpha = 0.2f),
-                            Color.Black.copy(alpha = 0.1f),
-                            Color.Black.copy(alpha = 0.86f)
+                            Color.Black.copy(alpha = 0.15f),
+                            Color.Black.copy(alpha = 0.05f),
+                            Color.Black.copy(alpha = 0.82f)
                         )
                     )
                 )
         )
         Surface(
             shape = RoundedCornerShape(50),
-            color = Color.Black.copy(alpha = 0.52f),
+            color = Color.Black.copy(alpha = 0.5f),
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .padding(14.dp)
@@ -527,24 +512,17 @@ private fun FullCardFeedSlide(item: DiningFeedItem, index: Int, total: Int) {
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
             )
         }
-
         Column(
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .padding(22.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Surface(
-                shape = RoundedCornerShape(8.dp),
-                color = MaterialTheme.colorScheme.primary
-            ) {
-                Text(
-                    text = item.category,
-                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                )
-            }
+            Text(
+                text = item.category,
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                color = Color.White.copy(alpha = 0.9f)
+            )
             Text(
                 text = item.title,
                 style = MaterialTheme.typography.headlineLarge,
@@ -554,8 +532,8 @@ private fun FullCardFeedSlide(item: DiningFeedItem, index: Int, total: Int) {
             )
             Text(
                 text = item.summary,
-                style = MaterialTheme.typography.bodyLarge,
-                color = Color.White.copy(alpha = 0.9f),
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White.copy(alpha = 0.88f),
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis
             )
