@@ -44,11 +44,11 @@ class HandMotionAnalyzer(
         // instead of 80 cells so compact finger movements never get diluted out.
         private const val ACTIVE_AREA_NORM = 24f
 
-        private const val MAX_TRAIL_AGE_MS = 520L
+        private const val MAX_TRAIL_AGE_MS = 460L
         private const val MIN_TRAIL_SAMPLES = 3
-        private const val DIRECTIONAL_PURITY_THRESHOLD = 0.52f
-        private const val AXIS_DOMINANCE_RATIO = 1.10f
-        private const val MIN_RETURN_GUARD_MS = 1250L
+        private const val DIRECTIONAL_PURITY_THRESHOLD = 0.58f
+        private const val AXIS_DOMINANCE_RATIO = 1.15f
+        private const val MIN_RETURN_GUARD_MS = 2200L
 
         // Double-tap ("2x ketuk udara") Like detector parameters — intentionally strict
         // so single waves, pauses, and upward scroll flicks never falsely trigger Like.
@@ -177,10 +177,10 @@ class HandMotionAnalyzer(
             // Keep pixelDiffThreshold balanced across both modes; twoFingerMode filters by
             // cluster compactness (rejecting whole-body shifts & lighting flashes) instead of
             // penalizing small finger sensitivity.
-            val pixelDiffThreshold = 0.110f - sensNorm * 0.052f
-            val frameEnergyTrigger = 0.032f - sensNorm * 0.016f
+            val pixelDiffThreshold = 0.115f - sensNorm * 0.052f
+            val frameEnergyTrigger = 0.034f - sensNorm * 0.016f
             val tapPeakTrigger = 0.095f - sensNorm * 0.032f
-            val minDisplacement = 0.22f - sensNorm * 0.09f
+            val minDisplacement = 0.28f - sensNorm * 0.10f
 
             var totalWeight = 0f
             var focusWeightedX = 0f
@@ -297,7 +297,7 @@ class HandMotionAnalyzer(
             //    and never get hijacked or locked out by the double-tap Like detector.
             var emitted = false
             if (cooldownFraction == 0f && trail.size >= MIN_TRAIL_SAMPLES) {
-                val returnGuardMs = maxOf((cooldownMs * 1.35f).toLong(), MIN_RETURN_GUARD_MS)
+                val returnGuardMs = maxOf((cooldownMs * 2.3f).toLong(), MIN_RETURN_GUARD_MS)
                 val inReturnGuard = settings.antiBounceGuard &&
                     lastTriggerMs > 0L &&
                     elapsedSinceTrigger < returnGuardMs
@@ -501,21 +501,23 @@ class HandMotionAnalyzer(
             settings = settings,
             minDisplacement = minDisplacement,
             sensNorm = sensNorm,
-            inReturnGuard = inReturnGuard
+            inReturnGuard = inReturnGuard,
+            speedMultiplier = 1.0f
         )
         if (fullResult != null) return fullResult
 
-        // Also check the recent ~280ms sub-window so a crisp upward flick after a brief
-        // hand hesitation still meets the speed requirement immediately.
+        // Check the recent ~240ms sub-window only for clearly crisp flicks so slow
+        // prep lifts or hand returns don't falsely trigger on a tiny fast ending segment.
         val endTime = trail.last().timeMs
-        val recentStartIdx = trail.indexOfFirst { endTime - it.timeMs <= 280L }
+        val recentStartIdx = trail.indexOfFirst { endTime - it.timeMs <= 240L }
         if (recentStartIdx > 0 && trail.size - recentStartIdx >= MIN_TRAIL_SAMPLES) {
             return evaluateSegment(
                 startIdx = recentStartIdx,
                 settings = settings,
                 minDisplacement = minDisplacement,
                 sensNorm = sensNorm,
-                inReturnGuard = inReturnGuard
+                inReturnGuard = inReturnGuard,
+                speedMultiplier = 1.25f
             )
         }
         return null
@@ -526,7 +528,8 @@ class HandMotionAnalyzer(
         settings: GestureSettings,
         minDisplacement: Float,
         sensNorm: Float,
-        inReturnGuard: Boolean
+        inReturnGuard: Boolean,
+        speedMultiplier: Float
     ): Pair<GestureDirection, Float>? {
         val start = trail[startIdx]
         val end = trail.last()
@@ -536,7 +539,7 @@ class HandMotionAnalyzer(
         val durationSec = ((end.timeMs - start.timeMs).coerceAtLeast(32L)) / 1000f
         val speed = netDist / durationSec
 
-        val minSpeed = 0.54f - sensNorm * 0.20f
+        val minSpeed = (0.80f - sensNorm * 0.26f) * speedMultiplier
         if (netDist < minDisplacement || speed < minSpeed) return null
 
         var pathLength = 0f
@@ -576,7 +579,9 @@ class HandMotionAnalyzer(
         if (inReturnGuard && lastDir != null && lastDir != GestureDirection.DOUBLE_TAP &&
             candidate == oppositeOf(lastDir)
         ) {
-            if (speed < minSpeed * 1.38f || netDist < minDisplacement * 1.18f) {
+            // Strongly ignore normal gravity-assisted hand drops/returns right after a scroll;
+            // only allow an immediate opposite scroll if it's unmistakably fast and wide.
+            if (speed < minSpeed * 1.95f || netDist < minDisplacement * 1.38f) {
                 return null
             }
         }
